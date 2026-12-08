@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel del dueño — Casa Norco</title>
   <link rel="icon" href="fotos/logo/iso-blanco.png">
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/styles.css?v=41">
+  <link rel="stylesheet" href="css/panel.css?v=41">
 </head>
 <body class="admin-body">
 
@@ -15,44 +17,121 @@
 
   <div id="dash" hidden>
     <header class="admin-top">
-      <div class="wrap admin-top__in">
-        <a href="panel.html" class="admin-brand">
-          <img src="fotos/logo/iso-negro.png" alt="">
-          <span class="admin-brand__word"><b>CASA NORCO</b><small>Panel del dueño</small></span>
-        </a>
+      <div class="admin-top__in">
+        <button class="pnav-btn" id="pnavBtn" type="button" aria-label="Menú del panel"><span></span><span></span><span></span></button>
+        <span class="admin-top__titulo" id="secTitulo">Hoy</span>
         <div class="admin-top__actions">
-          <a href="index.html" class="btn btn--ghost" target="_blank">Ver tienda ↗</a>
-          <button class="btn btn--ghost" id="logout">Salir</button>
+          <a href="index.html" class="btn btn--ghost" target="_blank" rel="noopener">Ver tienda ↗</a>
         </div>
       </div>
     </header>
 
-    <main class="wrap admin-main">
-      <div class="admin-head">
-        <h1>Mis productos</h1>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn--ghost" id="optBtn" style="width:auto">⚡ Optimizar fotos</button>
-          <button class="btn" id="addBtn" style="width:auto">+ Agregar producto</button>
+    <aside class="pnav" id="pnav">
+      <div class="pnav__marca">
+        <img src="fotos/logo/iso-blanco.png" alt="">
+        <span><b>CASA NORCO</b><small>Panel del dueño</small></span>
+      </div>
+      <button class="pnav__item" type="button" data-sec="hoy"><span class="pnav__ico">🏠</span>Hoy</button>
+      <button class="pnav__item" type="button" data-sec="ventas"><span class="pnav__ico">🧾</span>Ventas <span class="pnav__badge" id="pnavVentas" hidden>0</span></button>
+      <button class="pnav__item" type="button" data-sec="productos"><span class="pnav__ico">🚲</span>Inventario</button>
+      <button class="pnav__item" type="button" data-sec="clientes"><span class="pnav__ico">👥</span>Clientes</button>
+      <button class="pnav__item" type="button" data-sec="estad"><span class="pnav__ico">📊</span>Estadísticas</button>
+      <button class="pnav__item" type="button" data-sec="asistente"><span class="pnav__ico">💬</span>Asistente</button>
+      <button class="pnav__item" type="button" data-sec="mayoreo"><span class="pnav__ico">🏷️</span>Mayoreo <span class="pnav__badge" id="pnavMayoreo" hidden>0</span></button>
+      <div class="pnav__sep"></div>
+      <button class="pnav__item pnav__item--accion" type="button" data-sec="agregar"><span class="pnav__ico">＋</span>Agregar producto</button>
+      <div class="pnav__pie">
+        <button class="pnav__item pnav__item--salir" type="button" id="logout"><span class="pnav__ico">↩</span>Cerrar sesión</button>
+      </div>
+    </aside>
+    <div class="pnav-fondo" id="pnavFondo" hidden></div>
+
+    <main class="admin-main">
+      <section class="psec" id="secHoy" hidden>
+        <div class="admin-head"><h1 id="hoySaludo">Hoy</h1></div>
+        <div id="hoyBody"><p class="st-vacio">Cargando…</p></div>
+        <h2 class="hoy__h">Cambiar inventario</h2>
+        <label class="p-buscar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="hoyBuscar" type="search" autocomplete="off" placeholder="Busca lo que vendiste o te llegó" aria-label="Buscar producto para cambiar inventario">
+        </label>
+        <div id="hoyRes"></div>
+      </section>
+
+      <section class="psec" id="secVentas" hidden>
+        <div class="admin-head">
+          <h1>Ventas</h1>
         </div>
-      </div>
+        <label class="p-buscar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="vtBuscar" type="search" autocomplete="off" placeholder="Número de pedido, nombre o teléfono" aria-label="Buscar pedido">
+        </label>
+        <p class="p-ayuda">Si alguien te dice que ya pagó, pídele su número de pedido y búscalo aquí. Si no aparece, el pedido no existe.</p>
+        <div class="vt-tabs">
+          <button class="vt-tab on" type="button" data-vt="por_cobrar">Falta que paguen <span class="vt-num" id="vtNumCobrar">0</span></button>
+          <button class="vt-tab" type="button" data-vt="pagada">Por entregar <span class="vt-num" id="vtNumPagadas">0</span></button>
+          <button class="vt-tab" type="button" data-vt="entregada">Terminadas <span class="vt-num" id="vtNumEntregadas">0</span></button>
+          <button class="vt-tab" type="button" data-vt="cancelada">Canceladas <span class="vt-num" id="vtNumCanceladas">0</span></button>
+        </div>
+        <div id="ventasBody"><p class="st-vacio">Cargando…</p></div>
+      </section>
 
-      <div class="stat-row">
-        <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Productos</div></div>
-        <div class="stat"><div class="n" id="stStock">0</div><div class="l">Unidades en stock</div></div>
-        <div class="stat"><div class="n" id="stOut">0</div><div class="l">Agotados</div></div>
-      </div>
-
-      <div class="p-table">
-        <div class="p-row p-row--head">
-          <span></span><span>Producto</span><span class="hide-sm">Categoría</span>
-          <span class="hide-sm">Precio</span><span>Stock</span><span></span>
+      <section class="psec" id="secProductos" hidden>
+        <div class="admin-head">
+          <h1>Inventario</h1>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn--ghost" id="optBtn" type="button">⚡ Optimizar fotos</button>
+            <button class="btn btn--accent" id="addBtn" type="button" style="width:auto">+ Agregar producto</button>
+          </div>
+        </div>
+        <label class="p-buscar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="pBuscar" type="search" autocomplete="off" placeholder="Busca: norco, casco, fox, talla M…" aria-label="Buscar producto">
+        </label>
+        <p class="p-ayuda">Vendiste uno en la tienda: pícale <b>−</b>. Te llegó mercancía: pícale <b>+</b>. Se guarda solo.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="n" id="stTotal">0</div><div class="l">Productos</div></div>
+          <div class="stat"><div class="n" id="stStock">0</div><div class="l">Piezas que tienes</div></div>
+          <div class="stat"><div class="n" id="stOut">0</div><div class="l">Agotados</div></div>
         </div>
         <div id="pList"></div>
-      </div>
+      </section>
 
-      <section style="margin-top:34px">
-        <h2 style="font-size:20px;margin:0 0 12px">Solicitudes de mayoreo</h2>
-        <div id="mayoreoList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <section class="psec" id="secClientes" hidden>
+        <div class="admin-head"><h1>Clientes</h1></div>
+        <label class="p-buscar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="clBuscar" type="search" autocomplete="off" placeholder="Nombre, correo o teléfono" aria-label="Buscar cliente">
+        </label>
+        <div id="clientesBody"><p class="st-vacio">Cargando…</p></div>
+      </section>
+
+      <section class="psec" id="secMayoreo" hidden>
+        <div class="admin-head"><h1>Mayoreo</h1></div>
+        <p class="p-ayuda">Clientes que pidieron precio de mayorista. Al aprobarlos pagan <b>10% menos</b> en todo, con tarjeta o transferencia.</p>
+        <div id="mayoreoList"><p class="st-vacio">Cargando…</p></div>
+      </section>
+
+      <section class="psec" id="secEstad" hidden>
+        <div class="st-cabecera">
+          <h1 style="margin:0">Estadísticas de la tienda</h1>
+          <div class="st-cabecera__ctrl">
+            <button class="btn btn--ghost" id="estadRefrescar" type="button" style="width:auto;padding:8px 14px">Actualizar</button>
+            <select class="input" id="estadRango" style="width:auto">
+              <option value="7">Últimos 7 días</option>
+              <option value="30" selected>Últimos 30 días</option>
+              <option value="90">Últimos 90 días</option>
+              <option value="todo">Todo</option>
+            </select>
+          </div>
+          <span id="estadSello" class="st-sello"></span>
+        </div>
+        <div id="estadBody"></div>
+      </section>
+
+      <section class="psec" id="secAsistente" hidden>
+        <div class="admin-head"><h1>Lo que te preguntan</h1></div>
+        <div id="asistenteBody"><p class="st-vacio">Abre Estadísticas o espera un momento…</p></div>
       </section>
     </main>
   </div>
@@ -120,6 +199,6 @@
   </div>
 
   <div class="toast-wrap" id="toasts"></div>
-  <script type="module" src="js/panel.js?v=21"></script>
+  <script type="module" src="js/panel.js?v=41"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
-import { ENVIO_DOMICILIO } from "./config.js?v=21";
-import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=21";
-import { tieneTallas, stockDeTalla, stockTotal, precioTalla } from "./tallas.js?v=21";
-import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=21";
+import { escH } from "./catalogo.js?v=41";
+import { track, marcarProducto } from "./track.js?v=41";
+import { ENVIO_DOMICILIO } from "./config.js?v=41";
+import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=41";
+import { tieneTallas, stockDeTalla, stockTotal, precioTalla } from "./tallas.js?v=41";
+import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=41";
 
 const CART_KEY = "bici_cart";
 const $ = s => document.querySelector(s);
@@ -51,7 +53,9 @@ export function addCart(id, talla = null) {
   if (q >= disp) return;
   cart[k] = { id, talla: t, qty: q + 1 };
   guardar();
-  toast(`<b>${p.nombre}${t ? " — Talla " + t : ""}</b> agregado`);
+  marcarProducto(id, "carrito");
+  track("agregar_carrito", { id, nombre: p.nombre, talla: t || "" });
+  toast(`<b>${escH(p.nombre)}${t ? " — Talla " + escH(t) : ""}</b> agregado`);
   openDrawer();
   document.dispatchEvent(new CustomEvent("cart:add", { detail: { id } }));
 }
@@ -85,9 +89,9 @@ export function renderCart() {
   }
   body.innerHTML = items.map(i => `
     <div class="line">
-      <img class="line__img" src="${i.imagen || ''}" alt="" onerror="this.style.visibility='hidden'">
+      <img class="line__img" src="${escH(i.imagen)}" alt="" onerror="this.style.visibility='hidden'">
       <div class="line__info">
-        <div class="line__name">${i.nombre}${i.talla ? ` <small style="color:#9a9aa2">· Talla ${i.talla}</small>` : ""}</div>
+        <div class="line__name">${escH(i.nombre)}${i.talla ? ` <small style="color:#9a9aa2">· Talla ${escH(i.talla)}</small>` : ""}</div>
         <div class="line__price">${precioHTML(i.precio)}</div>
         <div class="qty">
           <button data-dec="${i.key}">−</button>
@@ -149,9 +153,9 @@ function toast(html) {
 export function initCart() {
   document.addEventListener("click", e => {
     const ec = e.target.closest("[data-ec]");
-    if (ec) { entrega = ec.dataset.ec; renderCart(); return; }
+    if (ec) { entrega = ec.dataset.ec; track("elige_entrega", { entrega, donde: "carrito" }); renderCart(); return; }
     const pm = e.target.closest("[data-pm]");
-    if (pm) { metodoPago = pm.dataset.pm; renderCart(); return; }
+    if (pm) { metodoPago = pm.dataset.pm; track("elige_pago", { metodo: metodoPago, donde: "carrito" }); renderCart(); return; }
     const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm]");
     if (!t) return;
     e.preventDefault();
@@ -164,7 +168,7 @@ export function initCart() {
       if (c.qty < disp) { c.qty++; guardar(); }
     }
     else if (t.dataset.dec) { const k = t.dataset.dec; if (!cart[k]) return; cart[k].qty--; if (cart[k].qty <= 0) delete cart[k]; guardar(); }
-    else if (t.dataset.rm) { delete cart[t.dataset.rm]; guardar(); }
+    else if (t.dataset.rm) { const c = cart[t.dataset.rm]; if (c) track("carrito_quitar", { id: c.id, nombre: productos.find(x => x.id === c.id)?.nombre || "", talla: c.talla || "" }); delete cart[t.dataset.rm]; guardar(); }
   });
   $("#openCart")?.addEventListener("click", openDrawer);
   $("#closeCart")?.addEventListener("click", closeDrawer);

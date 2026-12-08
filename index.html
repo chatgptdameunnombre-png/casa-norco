@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="v-b">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,9 @@
   <link rel="icon" href="fotos/logo/iso-negro.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=41">
+  <link rel="stylesheet" href="css/estilo.css?v=41">
+  <link rel="stylesheet" href="css/vidrio.css?v=41">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,14 +59,21 @@
   </header>
 
   <!-- ================= HERO ================= -->
-  <section class="site-hero site-hero--green">
-    <div class="hero-c hero-in">
-      <img class="hero-c__iso" src="fotos/logo/iso-blanco.png" alt="">
-      <h1 class="hero-c__title">Casa Norco</h1>
-      <p class="hero-c__tag">Cueva Bicycles · Speedhouse</p>
+  <section class="site-hero vh vh--b">
+    <div class="vh__bg" aria-hidden="true"><span class="vh-big" data-par="-0.18">NORCO</span><span class="vh-big vh-big--2" data-par="0.12">SPEEDHOUSE</span><span class="vh-lines"></span></div>
+    <div class="vh__in">
+      <div class="vh__emblema"><span class="vh__halo"></span><img class="vh__iso" src="fotos/logo/iso-blanco.png" alt=""></div>
+      <h1 class="vh__t" aria-label="Casa Norco"><span aria-hidden="true"><span class="vh__c" style="--i:0">C</span><span class="vh__c" style="--i:1">A</span><span class="vh__c" style="--i:2">S</span><span class="vh__c" style="--i:3">A</span><span class="vh__esp"> </span><span class="vh__c" style="--i:5">N</span><span class="vh__c" style="--i:6">O</span><span class="vh__c" style="--i:7">R</span><span class="vh__c" style="--i:8">C</span><span class="vh__c" style="--i:9">O</span></span></h1>
+      <p class="vh__tag">Cueva Bicycles · Speedhouse</p>
+      <div class="vh__cta">
+        <a class="btn-cta" href="bicicletas.html">Ver bicicletas <span aria-hidden="true">→</span></a>
+        <a class="vh__ghost" href="#citas">Agendar taller</a>
+      </div>
     </div>
-    <div class="scroll-cue"><span></span>Scroll</div>
+    <a class="vh__down" href="#categorias" aria-label="Bajar"><span></span></a>
   </section>
+
+  <nav class="vb-marquee" aria-label="Marcas"><div class="vb-marquee__t"><a href="marca.html?m=Norco">Norco</a><i>✦</i><a href="marca.html?m=Marin">Marin</a><i>✦</i><a href="marca.html?m=Mondraker">Mondraker</a><i>✦</i><a href="marca.html?m=Fox">Fox Racing</a><i>✦</i><a href="marca.html?m=Alpinestars">Alpinestars</a><i>✦</i><a href="marca.html?m=Oakley">Oakley</a><i>✦</i><a href="marca.html?m=Continental">Continental</a><i>✦</i><a href="marca.html?m=Marzocchi">Marzocchi</a><i>✦</i><span class="vb-marquee__dup" aria-hidden="true"><a href="marca.html?m=Norco" tabindex="-1">Norco</a><i>✦</i><a href="marca.html?m=Marin" tabindex="-1">Marin</a><i>✦</i><a href="marca.html?m=Mondraker" tabindex="-1">Mondraker</a><i>✦</i><a href="marca.html?m=Fox" tabindex="-1">Fox Racing</a><i>✦</i><a href="marca.html?m=Alpinestars" tabindex="-1">Alpinestars</a><i>✦</i><a href="marca.html?m=Oakley" tabindex="-1">Oakley</a><i>✦</i><a href="marca.html?m=Continental" tabindex="-1">Continental</a><i>✦</i><a href="marca.html?m=Marzocchi" tabindex="-1">Marzocchi</a><i>✦</i></span></div></nav>
 
   <!-- ================= CATEGORÍAS ================= -->
   <section class="wrap sec" id="categorias">
@@ -99,31 +108,25 @@
   </section>
 
   <!-- ================= COMPRA POR MARCA ================= -->
-  <style>
-    .marcas-band { background:#ffffff; padding:24px clamp(18px,5vw,90px); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-    .marca-t { flex:1 1 0; min-width:118px; display:grid; place-items:center; padding:4px; }
-    .marca-t img { max-width:100%; max-height:92px; object-fit:contain; opacity:.92; transition:opacity .3s, transform .35s; }
-    .marca-t img.sq { max-height:122px; }
-    .marca-t img.sq-xl { max-height:146px; }
-    .marca-t:hover img { opacity:1; transform:scale(1.07); }
-    @media(max-width:640px){ .marcas-band { gap:12px; padding:20px 16px; } .marca-t { flex-basis:27%; min-width:0; } .marca-t img { max-height:66px; } .marca-t img.sq { max-height:94px; } .marca-t img.sq-xl { max-height:108px; } }
-  </style>
-  <section class="sec" id="marcas" style="padding-top:6px">
-    <div class="wrap">
-      <div class="sec-head reveal" style="text-align:left;margin-bottom:14px">
-        <h2 style="font-size:26px;margin:0">Compra por marca</h2>
-        <p style="margin:6px 0 0">Toca una marca para ver todos sus productos.</p>
-      </div>
+  <section class="wrap sec" id="marcas">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Marcas</span>
+      <h2>Compra por marca</h2>
+      <p>Toca una para ver todo lo que tenemos de ella.</p>
+      <span class="rule"></span>
     </div>
-    <div class="marcas-band reveal">
-      <a class="marca-t" href="bicicletas.html?marca=Norco" aria-label="Norco"><img class="sq-xl" src="fotos/marcas/norco.png" alt="Norco" loading="lazy"></a>
-      <a class="marca-t" href="bicicletas.html?marca=Marin%20Bikes" aria-label="Marin Bikes"><img class="sq-xl" src="fotos/marcas/marin.png" alt="Marin Bikes" loading="lazy"></a>
-      <a class="marca-t" href="bicicletas.html?marca=Mondraker" aria-label="Mondraker"><img class="sq-xl" src="fotos/marcas/mondraker.png" alt="Mondraker" loading="lazy"></a>
-      <a class="marca-t" href="accesorios.html?marca=Fox%20Racing" aria-label="Fox Racing"><img class="sq" src="fotos/marcas/fox.png" alt="Fox Racing" loading="lazy"></a>
-      <a class="marca-t" href="accesorios.html?marca=ALPINESTARS" aria-label="Alpinestars"><img src="fotos/marcas/alpinestars.png" alt="Alpinestars" loading="lazy"></a>
-      <a class="marca-t" href="accesorios.html?marca=Oakley" aria-label="Oakley"><img src="fotos/marcas/oakley.png" alt="Oakley" loading="lazy"></a>
-      <a class="marca-t" href="accesorios.html?marca=Continental" aria-label="Continental"><img class="sq-xl" src="fotos/marcas/continental.png" alt="Continental" loading="lazy"></a>
-      <a class="marca-t" href="accesorios.html?marca=Marzocchi" aria-label="Marzocchi"><img class="sq" src="fotos/marcas/marzocchi.png" alt="Marzocchi" loading="lazy"></a>
+    <div class="marcas-car" data-fuente="https://firestore.googleapis.com/v1/projects/bici-shop-demo/databases/(default)/documents/productos?pageSize=300&amp;mask.fieldPaths=marca">
+      <div class="marcas-car__pista">
+        <a class="marca-c" href="marca.html?m=Norco" data-m="Norco" aria-label="Norco"><span class="marca-c__foto"><img src="fotos/marcas/prod/norco.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/norco.png" style="--h:18px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Marin" data-m="Marin" aria-label="Marin"><span class="marca-c__foto"><img src="fotos/marcas/prod/marin.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/marin.png" style="--h:31px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Mondraker" data-m="Mondraker" aria-label="Mondraker"><span class="marca-c__foto"><img src="fotos/marcas/prod/mondraker.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/mondraker.png" style="--h:22px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Fox" data-m="Fox" aria-label="Fox Racing"><span class="marca-c__foto"><img src="fotos/marcas/prod/fox.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/fox.png" style="--h:38px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Alpinestars" data-m="Alpinestars" aria-label="Alpinestars"><span class="marca-c__foto"><img src="fotos/marcas/prod/alpinestars.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/alpinestars.png" style="--h:39px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Oakley" data-m="Oakley" aria-label="Oakley"><span class="marca-c__foto"><img src="fotos/marcas/prod/oakley.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/oakley.png" style="--h:34px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Continental" data-m="Continental" aria-label="Continental"><span class="marca-c__foto"><img src="fotos/marcas/prod/continental.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/continental.png" style="--h:24px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+        <a class="marca-c" href="marca.html?m=Marzocchi" data-m="Marzocchi" aria-label="Marzocchi"><span class="marca-c__foto"><img src="fotos/marcas/prod/marzocchi.webp?v=3" alt="" loading="lazy"></span><span class="marca-c__pie"><img class="marca-c__logo" src="fotos/marcas/w/marzocchi.png" style="--h:44px" alt="" loading="lazy"><span class="marca-c__dato"><span class="marca-c__n">Ver productos</span><span class="marca-c__ir" aria-hidden="true">→</span></span></span></a>
+      </div>
+      <div class="marcas-car__ctrl"><button type="button" class="marcas-car__btn" data-dir="-1" aria-label="Marcas anteriores">←</button><button type="button" class="marcas-car__btn" data-dir="1" aria-label="Más marcas">→</button></div>
     </div>
   </section>
 
@@ -177,10 +180,11 @@
       <p>Aparta tu lugar en el taller o renta una maleta. Sin llamadas, en unos clics.</p>
       <span class="rule"></span>
     </div>
+    <div class="citas-lay">
     <div class="citas-box reveal">
       <div class="citas-tabs">
-        <button class="citas-tab on" data-ct="taller">🔧 Taller</button>
-        <button class="citas-tab" data-ct="maleta">🧳 Maleta</button>
+        <button class="citas-tab on" data-ct="taller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span><b>Taller</b><small>Servicio y ajustes</small></span></button>
+        <button class="citas-tab" data-ct="maleta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg><span><b>Maleta</b><small>Renta para viajar</small></span></button>
       </div>
 
       <!-- TALLER -->
@@ -254,6 +258,19 @@
         <button id="cmGo" class="citas-btn">Apartar maleta</button>
         <div class="citas-msg" id="cmMsg"></div>
       </div>
+    </div>
+    <aside class="citas-info reveal">
+      <div class="citas-info__top"><h3>Horario</h3><span class="citas-ahora" id="citasAhora"></span></div>
+      <ul class="citas-horario">
+        <li data-d="1,2,3,4,5"><span>Lunes a viernes</span><b>9:00 – 19:00</b></li>
+        <li data-d="6"><span>Sábado</span><b>9:00 – 14:00</b></li>
+        <li data-d="0"><span>Domingo</span><b>Cerrado</b></li>
+      </ul>
+      <ul class="citas-puntos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Citas de 2 horas</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Confirmación al instante</li>
+      </ul>
+    </aside>
     </div>
   </section>
 
@@ -387,8 +404,8 @@
 
   <div class="toast-wrap" id="toasts"></div>
 
-  <script type="module" src="js/store.js?v=21"></script>
-  <script type="module" src="js/asesor.js?v=21"></script>
+  <script type="module" src="js/store.js?v=41"></script>
+  <script type="module" src="js/asesor.js?v=41"></script>
   <script>
   (function () {
     // Video: forzar mudo + loop + autoplay
@@ -424,8 +441,11 @@
     }, 1400);
   })();
   </script>
-  <script type="module" src="js/home-secciones.js?v=23"></script>
-  <script type="module" src="js/citas-home.js?v=31"></script>
-  <script type="module" src="js/auth.js?v=21"></script>
+  <script type="module" src="js/home-secciones.js?v=41"></script>
+  <script type="module" src="js/citas-home.js?v=41"></script>
+  <script type="module" src="js/auth.js?v=41"></script>
+  <script type="module" src="js/cookies.js?v=41"></script>
+  <script type="module" src="js/track.js?v=41"></script>
+  <script src="js/estilo.js?v=41" defer></script>
 </body>
 </html>

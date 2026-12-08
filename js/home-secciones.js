@@ -1,5 +1,6 @@
+import { escH } from "./catalogo.js?v=41";
 /* Sección Noticias de la HOME: slider de banners (una noticia a la vez, foto grande + texto al lado). */
-import { firebaseConfig } from "./config.js?v=21";
+import { firebaseConfig } from "./config.js?v=41";
 
 const FS = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 const KEY = firebaseConfig.apiKey;
@@ -31,14 +32,14 @@ const ANUNCIOS = [
 function bannerHTML(a, i) {
   const attrs = a.externo ? `target="_blank" rel="noopener"` : "";
   const cta = a.cta || (a.externo ? "Ver en Instagram ↗" : "Ver más →");
-  const btn = a.link ? `<a class="bslide__btn" href="${a.link}" ${attrs}>${cta}</a>` : "";
+  const btn = a.link ? `<a class="bslide__btn" href="${escH(a.link)}" ${attrs}>${cta}</a>` : "";
   return `
     <div class="bslide${i === 0 ? " on" : ""}">
-      <div class="bslide__img"><img src="${a.img}" alt="${a.titulo}" loading="lazy" style="${a.fit ? 'object-fit:contain;background:#0f0f12' : ''}"></div>
+      <div class="bslide__img"><img src="${escH(a.img)}" alt="${escH(a.titulo)}" loading="lazy" style="${a.fit ? 'object-fit:contain;background:#0f0f12' : ''}"></div>
       <div class="bslide__c">
         ${a.tipo ? `<span class="bslide__tag">${a.tipo}</span>` : ""}
-        <h3>${a.titulo}</h3>
-        <p>${a.texto || ""}</p>
+        <h3>${escH(a.titulo)}</h3>
+        <p>${escH(a.texto)}</p>
         ${btn}
       </div>
     </div>`;

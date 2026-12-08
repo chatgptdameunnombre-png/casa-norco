@@ -1,5 +1,5 @@
-import { firebaseConfig, usaFirebase } from "./config.js?v=21";
-import { PRODUCTOS_SEED } from "./seed.js?v=21";
+import { firebaseConfig, usaFirebase } from "./config.js?v=41";
+import { PRODUCTOS_SEED } from "./seed.js?v=41";
 
 const LS_KEY = "bici_productos";
 const LS_AUTH = "bici_auth";
@@ -11,6 +11,13 @@ if (usaFirebase) {
   impl = await crearImplFirebase();
 } else {
   impl = crearImplDemo();
+}
+
+export function cambioDeStock(p, talla, paso) {
+  if (!talla || !(p.tallaTipo === "tallas" && Array.isArray(p.tallas) && p.tallas.length))
+    return { stock: Math.max(0, Number(p.stock || 0) + paso) };
+  const tallas = p.tallas.map(t => t.talla === talla ? { ...t, stock: Math.max(0, Number(t.stock || 0) + paso) } : t);
+  return { tallas, stock: tallas.reduce((a, t) => a + Number(t.stock || 0), 0) };
 }
 
 function separarFotos(data) {
@@ -25,16 +32,26 @@ async function crearImplFirebase() {
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
   const {
     getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, getDoc,
-    deleteDoc, getDocs, setDoc, deleteField, query, orderBy
+    deleteDoc, getDocs, setDoc, deleteField, query, orderBy, where, runTransaction
   } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
   const {
-    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
-    createUserWithEmailAndPassword, sendPasswordResetEmail
+    getAuth, initializeAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+    createUserWithEmailAndPassword, sendPasswordResetEmail,
+    GoogleAuthProvider, signInWithCredential, getAdditionalUserInfo,
+    indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence
   } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
 
   const app = initializeApp(firebaseConfig);
   const fdb = getFirestore(app);
-  const auth = getAuth(app);
+  let auth;
+  try {
+    auth = initializeAuth(app, {
+      persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence, inMemoryPersistence]
+    });
+  } catch (e) {
+    auth = getAuth(app);
+  }
+  const quien = u => u ? { email: (u.email || "").toLowerCase(), uid: u.uid, nombre: u.displayName || "", google: (u.providerData || []).some(x => x.providerId === "google.com") } : null;
   const col = collection(fdb, "productos");
   const refProd = id => doc(fdb, "productos", id);
   const refFotos = id => doc(fdb, "productos_fotos", id);
@@ -81,17 +98,108 @@ async function crearImplFirebase() {
       if (d.imagenes?.length) return d.imagenes;
       return d.imagen ? [d.imagen] : [];
     },
-    login(email, pass) { return signInWithEmailAndPassword(auth, email, pass); },
-    registrar(email, pass) { return createUserWithEmailAndPassword(auth, email, pass); },
+    login(email, pass) { return signInWithEmailAndPassword(auth, String(email).trim().toLowerCase(), String(pass).trim()); },
+    registrar(email, pass) { return createUserWithEmailAndPassword(auth, String(email).trim().toLowerCase(), String(pass).trim()); },
+    async entrarConGoogle(idToken) {
+      const cred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      return { ...quien(cred.user), nuevo: !!getAdditionalUserInfo(cred)?.isNewUser };
+    },
+    usuarioAhora() { return quien(auth.currentUser); },
+    async token() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
+    async borrarMiAcceso() { if (auth.currentUser) await auth.currentUser.delete(); },
     resetPass(email) { return sendPasswordResetEmail(auth, email); },
     logout() { return signOut(auth); },
-    onAuth(cb) { return onAuthStateChanged(auth, u => cb(u ? { email: u.email, uid: u.uid } : null)); },
+    onAuth(cb) { return onAuthStateChanged(auth, u => cb(quien(u))); },
     async guardarPerfil(uid, data) { await setDoc(refCliente(uid), data, { merge: true }); },
     async getPerfil(uid) { const s = await getDoc(refCliente(uid)); return s.exists() ? s.data() : null; },
     async solicitarMayoreo(uid, data) { await setDoc(refSolic(uid), { ...data, estado: "pendiente", creado: new Date().toISOString() }, { merge: true }); },
     async getMiMayoreo(uid) { try { const s = await getDoc(refSolic(uid)); return s.exists() ? s.data() : null; } catch { return null; } },
     async listarMayoreo() { const snap = await getDocs(colSolic); return snap.docs.map(d => ({ uid: d.id, ...d.data() })); },
     async resolverMayoreo(uid, aprobado) { await updateDoc(refSolic(uid), { estado: aprobado ? "aprobado" : "rechazado", resuelto: new Date().toISOString() }); },
+    async misCompras(uid) {
+      if (!uid) return [];
+      const snap = await getDocs(query(collection(fdb, "ventas"), where("clienteUid", "==", uid)));
+      return snap.docs.map(d => ({ ...d.data(), id: d.id }))
+        .sort((a, b) => String(b.fechaISO || "").localeCompare(String(a.fechaISO || "")));
+    },
+    async borrarPerfil(uid) { await deleteDoc(refCliente(uid)); },
+    async listarVentas() { const snap = await getDocs(collection(fdb, "ventas")); return snap.docs.map(d => ({ ...d.data(), id: d.id })); },
+    async productosParaFoto() { const snap = await getDocs(collection(fdb, "productos")); return snap.docs.map(d => ({ id: d.id, imagen: String(d.data().imagen || "").startsWith("data:") ? "" : (d.data().imagen || "") })); },
+    async borrarSesion(id) { await deleteDoc(doc(fdb, "sesiones", id)); },
+    async listarClientes() { const snap = await getDocs(collection(fdb, "clientes")); return snap.docs.map(d => ({ ...d.data(), uid: d.id })); },
+    onVentas(cb, onErr) {
+      return onSnapshot(collection(fdb, "ventas"), snap => {
+        cb(snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => String(b.fechaISO || "").localeCompare(String(a.fechaISO || ""))));
+      }, onErr);
+    },
+    async marcarVentaPagada(id) {
+      const ref = doc(fdb, "ventas", id);
+      await runTransaction(fdb, async tx => {
+        const s = await tx.get(ref);
+        const estado = s.exists() ? s.data().estado : "borrada";
+        if (estado !== "por_cobrar") throw new Error("CAMBIO:" + estado);
+        tx.update(ref, { estado: "pagada", confirmada: new Date().toISOString() });
+      });
+    },
+    async marcarVentaEntregada(id) {
+      const ref = doc(fdb, "ventas", id);
+      await runTransaction(fdb, async tx => {
+        const s = await tx.get(ref);
+        const estado = s.exists() ? s.data().estado : "borrada";
+        if (estado !== "pagada") throw new Error("CAMBIO:" + estado);
+        tx.update(ref, { estado: "entregada", entregada: new Date().toISOString() });
+      });
+    },
+    async regresarVenta(id) {
+      const ref = doc(fdb, "ventas", id);
+      await runTransaction(fdb, async tx => {
+        const s = await tx.get(ref);
+        const estado = s.exists() ? s.data().estado : "borrada";
+        if (estado !== "entregada") throw new Error("CAMBIO:" + estado);
+        tx.update(ref, { estado: "pagada", entregada: deleteField() });
+      });
+    },
+    async cancelarVenta(id, motivo) {
+      const ref = doc(fdb, "ventas", id);
+      return runTransaction(fdb, async tx => {
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error("CAMBIO:borrada");
+        const v = s.data();
+        if (!["por_cobrar", "pagada"].includes(v.estado)) throw new Error("CAMBIO:" + v.estado);
+        let lineas = [];
+        try { lineas = JSON.parse(v.lineas || "[]"); } catch { }
+        const porId = {};
+        for (const l of lineas) if (l && l.id && Number(l.qty) > 0) (porId[l.id] = porId[l.id] || []).push(l);
+        const prods = {};
+        for (const pid of Object.keys(porId)) {
+          const ps = await tx.get(refProd(pid));
+          if (ps.exists()) prods[pid] = ps.data();
+        }
+        let devueltos = 0;
+        const faltan = [];
+        for (const [pid, ls] of Object.entries(porId)) {
+          const p = prods[pid];
+          if (!p) { ls.forEach(l => faltan.push((l.nombre || pid) + (l.talla ? " talla " + l.talla : "") + " x" + l.qty)); continue; }
+          let cambio = { stock: Number(p.stock || 0) };
+          for (const l of ls) {
+            cambio = cambioDeStock({ ...p, ...cambio }, l.talla || "", Number(l.qty));
+            devueltos += Number(l.qty);
+          }
+          tx.update(refProd(pid), cambio);
+        }
+        tx.update(ref, { estado: "cancelada", cancelada: new Date().toISOString(), motivo: motivo || "La canceló el dueño", ...(faltan.length ? { stockPendiente: faltan.join(", ") } : {}) });
+        return { devueltos, faltan };
+      });
+    },
+    async ajustarStock(id, talla, paso) {
+      return runTransaction(fdb, async tx => {
+        const s = await tx.get(refProd(id));
+        if (!s.exists()) throw new Error("no existe");
+        const cambio = cambioDeStock(s.data(), talla, paso);
+        tx.update(refProd(id), cambio);
+        return cambio;
+      });
+    },
     async seedIfEmpty() {
       const snap = await getDocs(col);
       if (snap.empty) {
@@ -213,6 +321,22 @@ function crearImplDemo() {
     async resolverMayoreo() {},
     async logout() { localStorage.removeItem(LS_AUTH); notificarAuth(); },
     onAuth(cb) { authListeners.add(cb); cb(usuarioActual()); return () => authListeners.delete(cb); },
+    usuarioAhora() { return usuarioActual(); },
+    async token() { return null; },
+    async entrarConGoogle() { throw Object.assign(new Error("demo"), { code: "auth/operation-not-allowed" }); },
+    async borrarMiAcceso() { localStorage.removeItem(LS_AUTH); notificarAuth(); },
+    async misCompras() { return []; },
+    async borrarPerfil(uid) { localStorage.removeItem("bici_perfil_" + uid); },
+    async listarClientes() { return []; },
+    async listarVentas() { return []; },
+    async productosParaFoto() { return []; },
+    async borrarSesion() {},
+    onVentas(cb) { cb([]); return () => {}; },
+    async marcarVentaPagada() {},
+    async marcarVentaEntregada() {},
+    async regresarVenta() {},
+    async cancelarVenta() { return { devueltos: 0, faltan: [] }; },
+    async ajustarStock() { return {}; },
     async seedIfEmpty() {
       if (leer().length === 0) guardar(PRODUCTOS_SEED.map(p => ({ ...p })));
     },

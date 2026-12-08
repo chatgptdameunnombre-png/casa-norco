@@ -1,29 +1,28 @@
-import { db, MODO } from "./db.js?v=21";
-import { setProductos, initCart, enCarrito } from "./cart.js?v=21";
-import { tieneTallas, stockTotal, precioDesde, preciosVarian, etiquetaStock } from "./tallas.js?v=21";
-import { onMayoreo, precioHTML } from "./mayoreo.js?v=21";
+import { catalogoRapido, escH } from "./catalogo.js?v=41";
+import { track } from "./track.js?v=41";
+import { setProductos, initCart, enCarrito } from "./cart.js?v=41";
+import { tieneTallas, stockTotal, precioDesde, preciosVarian, etiquetaStock } from "./tallas.js?v=41";
+import { onMayoreo, precioHTML } from "./mayoreo.js?v=41";
 
 const $ = s => document.querySelector(s);
-const money = n => "$" + Number(n).toLocaleString("es-MX");
 const CAT = document.querySelector("#catalogo")?.dataset.categoria || null;
-const MODO_SEMI = document.querySelector("#catalogo")?.dataset.modo === "seminuevo";
-const base = () => MODO_SEMI ? productos.filter(p => p.seminuevo) : productos.filter(p => p.categoria === CAT && !p.seminuevo);
+const MODO = document.querySelector("#catalogo")?.dataset.modo || "";
+const MODO_SEMI = MODO === "seminuevo";
+const MODO_MARCA = MODO === "marca";
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+const _q = new URLSearchParams(location.search);
+const MARCA_SEL = MODO_MARCA ? norm(_q.get("m")) : "";
+const deLaMarca = p => !!MARCA_SEL && norm(p.marca).startsWith(MARCA_SEL);
+const base = () => MODO_MARCA ? productos.filter(deLaMarca).sort((a, b) => !!a.seminuevo - !!b.seminuevo) : MODO_SEMI ? productos.filter(p => p.seminuevo) : productos.filter(p => p.categoria === CAT && !p.seminuevo);
 
 let productos = [];
 let io;
 let panelListo = false;
-const _marcaURL = new URLSearchParams(location.search).get("marca");
+const _marcaURL = MODO_MARCA ? null : _q.get("marca");
 let f = { sub: "Todas", marca: _marcaURL || "Todas", genero: "Todos", orden: "rel" };
 
-/* ---------- badge de modo ---------- */
-const badge = document.createElement("div");
-badge.className = "mode-badge mode-badge--" + (MODO === "nube" ? "nube" : "demo");
-badge.textContent = MODO === "nube" ? "● En la nube (Firebase)" : "● Modo demo (local)";
-document.body.appendChild(badge);
-
-/* ---------- productos ---------- */
-if (MODO === "demo") await db.seedIfEmpty();
-db.onProducts(list => { productos = list; setProductos(list); render(); });
+function recibir(list) { productos = list.filter(p => !p.oculto); setProductos(list); render(); }
+queueMicrotask(() => catalogoRapido(recibir));
 onMayoreo(() => render());
 
 function cardHTML(p) {
@@ -38,9 +37,9 @@ function cardHTML(p) {
       ? `<a class="add-btn" href="producto.html?id=${encodeURIComponent(p.id)}" style="display:block;text-align:center;text-decoration:none">Elegir talla</a>`
       : (enCarrito(p.id) >= total
           ? `<button class="add-btn" disabled>Máximo en carrito</button>`
-          : `<button class="add-btn" data-add="${p.id}">Agregar al carrito</button>`);
+          : `<button class="add-btn" data-add="${escH(p.id)}">Agregar al carrito</button>`);
   const media = p.imagen
-    ? `<img src="${p.imagen}" alt="${p.nombre}" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.card__ph').style.display='block'">
+    ? `<img src="${escH(p.imagen)}" alt="${escH(p.nombre)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.querySelector('.card__ph').style.display='block'">
        <span class="card__ph" style="display:none">📷 Sin foto aún</span>`
     : `<span class="card__ph">📷 Foto pendiente<br><small>(el dueño la sube en el panel)</small></span>`;
   const flags = [
@@ -48,16 +47,16 @@ function cardHTML(p) {
     p.seminuevo ? `<span class="card__flag card__flag--semi">Usado</span>` : ""
   ].join("");
   return `
-    <article class="card reveal" data-id="${p.id}">
+    <article class="card reveal" data-id="${escH(p.id)}">
       <div class="card__media">
-        <span class="card__cat">${p.subcategoria || p.categoria}</span>
+        <span class="card__cat">${escH(p.subcategoria || p.categoria)}</span>
         ${flags}
         ${media}
       </div>
       <div class="card__body">
-        <span class="card__brand">${p.marca}</span>
-        <h3 class="card__name">${p.nombre}</h3>
-        <p class="card__desc">${p.descripcion || ""}</p>
+        <span class="card__brand">${escH(p.marca)}</span>
+        <h3 class="card__name">${escH(p.nombre)}</h3>
+        <p class="card__desc">${escH(p.descripcion)}</p>
         <div class="card__foot">
           <div class="price">${precioTxt} <span>MXN</span></div>
           <span class="stock stock--${st.cls}">${st.txt}</span>
@@ -71,7 +70,7 @@ function cardHTML(p) {
 function grupo(lbl, key, valores, abierto) {
   if (valores.length <= 2) return "";
   const opts = valores.map(v =>
-    `<span class="opt" data-f="${key}" data-v="${v}">${v}</span>`).join("");
+    `<span class="opt" data-f="${key}" data-v="${escH(v)}">${escH(v)}</span>`).join("");
   return `<div class="acc${abierto ? " open" : ""}" data-grp="${key}">
       <button class="acc__h" type="button"><span>${lbl}</span><span class="arr">▾</span></button>
       <div class="acc__b">${opts}</div></div>`;
@@ -116,8 +115,9 @@ function marcarSel() {
 
 function render() {
   const gridEl = $("#grid");
-  if ((!CAT && !MODO_SEMI) || !gridEl) return;
+  if ((!CAT && !MODO_SEMI && !MODO_MARCA) || !gridEl) return;
   if (!panelListo && productos.length) buildPanel();
+  if (MODO_MARCA && productos.length) tituloMarca();
 
   const lista = base()
     .filter(p =>
@@ -130,9 +130,23 @@ function render() {
 
   if (!productos.length) { gridEl.innerHTML = `<p style="color:var(--muted)">Cargando…</p>`; return; }
   gridEl.innerHTML = lista.length ? lista.map(cardHTML).join("")
-    : `<p style="color:var(--muted)">Nada con esos filtros. Prueba quitar alguno.</p>`;
+    : MODO_MARCA && !base().length
+      ? `<p style="color:var(--muted)">Por ahora no tenemos productos de esta marca. <a href="index.html#marcas" style="color:var(--accent)">Ver otras marcas</a></p>`
+      : `<p style="color:var(--muted)">Nada con esos filtros. Prueba quitar alguno.</p>`;
   marcarSel();
   observarReveal();
+}
+
+function tituloMarca() {
+  const todos = base();
+  const cuenta = {};
+  todos.forEach(p => { cuenta[p.marca] = (cuenta[p.marca] || 0) + 1; });
+  const nombre = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0] || _q.get("m") || "Marca";
+  const bonito = nombre === nombre.toUpperCase() ? nombre.charAt(0) + nombre.slice(1).toLowerCase() : nombre;
+  const t = $("#marcaTit"), s = $("#marcaSub");
+  if (t) t.textContent = bonito;
+  if (s) s.textContent = todos.length === 1 ? "1 producto" : `${todos.length} productos`;
+  document.title = `${bonito} — Casa Norco`;
 }
 
 /* ---------- reveal ---------- */
@@ -145,13 +159,19 @@ function observarReveal() {
 /* ---------- interacción ---------- */
 document.addEventListener("click", e => {
   // abrir/cerrar panel
-  if (e.target.closest("#filtrosBtn")) { $("#filtrosPanel")?.toggleAttribute("hidden"); return; }
+  if (e.target.closest("#filtrosBtn")) { $("#filtrosPanel")?.toggleAttribute("hidden"); if (!$("#filtrosPanel")?.hidden) track("filtros_abrir", {}); return; }
   // abrir/cerrar sección del acordeón
   const h = e.target.closest(".acc__h");
   if (h) { h.parentElement.classList.toggle("open"); return; }
   // elegir opción de filtro
   const opt = e.target.closest("#filtrosPanel .opt");
-  if (opt) { f[opt.dataset.f] = opt.dataset.v; render(); return; }
+  if (opt) {
+    f[opt.dataset.f] = opt.dataset.v;
+    const campoTxt = { sub: "tipo", marca: "marca", genero: "género" }[opt.dataset.f];
+    if (campoTxt && !/^Tod[ao]s$/.test(opt.dataset.v)) track("filtro", { campo: opt.dataset.f, campoTxt, valor: opt.dataset.v });
+    render();
+    return;
+  }
   // cerrar panel al hacer click fuera
   if (!e.target.closest("#filtros")) $("#filtrosPanel")?.setAttribute("hidden", "");
   // navegación / carrito

@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="v-b">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi cuenta — Casa Norco</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="fotos/logo/iso-negro.png">
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=41">
+  <link rel="stylesheet" href="css/estilo.css?v=41">
+  <link rel="stylesheet" href="css/vidrio.css?v=41">
 </head>
 <body>
   <header class="hdr">
@@ -29,69 +31,179 @@
     </div>
   </header>
 
-  <main class="wrap sec" style="max-width:640px">
+  <main class="wrap sec cuenta">
     <div class="sec-head">
       <span class="eyebrow">Tu cuenta</span>
       <h2>Mi cuenta</h2>
       <span class="rule"></span>
     </div>
 
-    <div id="cuentaOut" style="display:none;text-align:center;padding:30px 0">
-      <p style="color:#9a9aa2;font-size:15px;margin-bottom:18px">Inicia sesión para ver tus datos y guardar tu dirección de entrega.</p>
-      <button id="cuentaEntrar" class="btn-cta" type="button">Entrar / Crear cuenta</button>
+    <div id="cuentaOut" class="cu-out" style="display:none">
+      <span class="cu-out__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+      <h3>Entra a tu cuenta</h3>
+      <p>Sigue tus pedidos y guarda tu dirección para comprar más rápido.</p>
+      <button id="cuentaEntrar" class="btn-cta" type="button">Entrar o crear cuenta</button>
     </div>
 
     <div id="cuentaIn" style="display:none">
-      <p style="color:#9a9aa2;font-size:14px;margin-bottom:18px">Sesión iniciada como <b id="cuentaEmail" style="color:#f4f4f5"></b></p>
-
-      <div id="cuentaPanel" style="display:none;margin:0 0 22px">
-        <a href="panel.html" class="btn-cta" style="display:inline-block">Ir al Panel del dueño →</a>
+      <div class="cu-perfil">
+        <span class="cu-avatar" id="cuentaAvatar" aria-hidden="true"></span>
+        <div class="cu-perfil__txt"><small>Sesión iniciada</small><b id="cuentaEmail"></b></div>
+        <button id="cuentaSalir" class="cu-salir" type="button">Cerrar sesión</button>
       </div>
 
-      <h3 style="font-size:16px;margin:0 0 12px">Datos de entrega</h3>
-      <p style="color:#9a9aa2;font-size:13px;margin:0 0 14px">Guárdalos una vez y en tus próximas compras solo los confirmas.</p>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <input id="fNombre" class="cInp" placeholder="Nombre completo">
-        <input id="fTel" class="cInp" placeholder="Teléfono" inputmode="tel">
-        <input id="fCalle" class="cInp" placeholder="Calle y número">
-        <div style="display:flex;gap:10px">
-          <input id="fCol" class="cInp" placeholder="Colonia" style="flex:2">
-          <input id="fCP" class="cInp" placeholder="C.P." inputmode="numeric" style="flex:1">
+      <div id="cuentaPanel" class="cu-panel" style="display:none">
+        <a href="panel.html" class="btn-cta">Ir al panel del dueño →</a>
+      </div>
+
+      <section id="pedidos" class="cu-sec">
+        <div class="cu-sec__h"><span class="cu-num">01</span><h3>Mis pedidos</h3></div>
+        <div id="misCompras"><p class="mc-vacio">Cargando…</p></div>
+      </section>
+
+      <section class="cu-sec">
+        <div class="cu-sec__h"><span class="cu-num">02</span><h3>Datos de entrega</h3></div>
+        <p class="cu-nota">Guárdalos una vez y en tu próxima compra solo los confirmas.</p>
+        <div class="cu-form">
+          <label class="cu-campo"><span>Nombre completo</span><input id="fNombre" class="cInp" autocomplete="name"></label>
+          <div class="cu-campo"><span>WhatsApp</span><div id="fTelCaja"></div></div>
+          <label class="cu-campo"><span>Calle y número</span><input id="fCalle" class="cInp" autocomplete="address-line1"></label>
+          <div class="cu-fila">
+            <label class="cu-campo cu-campo--2"><span>Colonia</span><input id="fCol" class="cInp"></label>
+            <label class="cu-campo"><span>C.P.</span><input id="fCP" class="cInp" inputmode="numeric" autocomplete="postal-code"></label>
+          </div>
+          <div class="cu-fila">
+            <label class="cu-campo"><span>Ciudad</span><input id="fCiudad" class="cInp"></label>
+            <label class="cu-campo"><span>Estado</span><input id="fEstado" class="cInp"></label>
+          </div>
+          <label class="cu-campo"><span>Referencias <em>opcional</em></span><input id="fRef" class="cInp" placeholder="Ej. portón negro, frente al parque"></label>
+          <div id="cuentaMsg" class="cu-msg"></div>
+          <button id="cuentaGuardar" class="btn-cta cu-guardar" type="button">Guardar mis datos</button>
         </div>
-        <div style="display:flex;gap:10px">
-          <input id="fCiudad" class="cInp" placeholder="Ciudad" style="flex:1">
-          <input id="fEstado" class="cInp" placeholder="Estado" style="flex:1">
+      </section>
+
+      <section id="cuentaMayoreo" class="cu-sec">
+        <div class="cu-sec__h"><span class="cu-num">03</span><h3>Mayoreo</h3></div>
+        <p id="mayoreoTxt" class="cu-nota"></p>
+        <button id="mayoreoBtn" class="btn-ghost cu-may" type="button" style="display:none">Solicitar ser mayorista</button>
+      </section>
+
+      <details class="mc-peligro">
+        <summary>Borrar mi cuenta</summary>
+        <p>Se borran para siempre tus datos (nombre, teléfono y dirección), tu solicitud de mayoreo y tu acceso. No se puede deshacer.</p>
+        <p>Los pedidos por transferencia sin pagar se cancelan. Tus compras se guardan sin datos personales (solo número de pedido, productos y monto) porque sirven de comprobante para garantías.</p>
+        <button id="cuentaBorrar" class="mc-peligro__btn" type="button">Borrar mi cuenta</button>
+        <div id="cuentaBorrarCaja" hidden>
+          <p>Para confirmar, escribe <b>BORRAR</b>:</p>
+          <input id="cuentaBorrarTxt" class="cInp" autocapitalize="characters" autocomplete="off" placeholder="BORRAR">
+          <div class="mc-peligro__acc">
+            <button id="cuentaBorrarOk" class="mc-peligro__ok" type="button">Sí, borrar mi cuenta</button>
+            <button id="cuentaBorrarNo" class="btn-ghost" type="button">Cancelar</button>
+          </div>
         </div>
-        <input id="fRef" class="cInp" placeholder="Referencias (opcional)">
-        <div id="cuentaMsg" style="min-height:18px;font-size:13px"></div>
-        <button id="cuentaGuardar" class="btn-cta" type="button">Guardar mis datos</button>
-      </div>
-
-      <div id="cuentaMayoreo" style="border-top:1px solid #26262c;margin:26px 0 0;padding-top:18px">
-        <h3 style="font-size:16px;margin:0 0 8px">Cuenta de mayoreo</h3>
-        <p id="mayoreoTxt" style="color:#9a9aa2;font-size:13px;margin:0 0 12px"></p>
-        <button id="mayoreoBtn" class="btn-cta" type="button" style="display:none">Solicitar ser mayorista</button>
-      </div>
-
-      <div style="border-top:1px solid #26262c;margin:26px 0 0;padding-top:18px">
-        <h3 style="font-size:16px;margin:0 0 8px">Mis pedidos</h3>
-        <p style="color:#9a9aa2;font-size:13px;margin:0">Aquí verás el historial de tus compras. <span style="color:#6b6b73">(Próximamente)</span></p>
-      </div>
-
-      <div style="margin-top:26px">
-        <button id="cuentaSalir" class="btn-ghost" type="button">Cerrar sesión</button>
-      </div>
+        <div id="cuentaBorrarMsg" role="alert" class="cu-msg"></div>
+      </details>
     </div>
   </main>
 
   <div class="toast-wrap" id="toasts"></div>
 
   <style>
-    .cInp{width:100%;padding:12px 14px;border-radius:11px;border:1px solid #2a2a30;background:#0e0e11;color:#f4f4f5;font-size:14px;outline:none;box-sizing:border-box}
-    .cInp:focus{border-color:var(--accent,#c6f032)}
+    .cuenta { max-width: 680px; }
+    .cInp { width: 100%; padding: 14px 15px; border-radius: 4px; border: 1px solid #262626; background: #0a0a0a; color: #f4f4f5; font-size: 15px; outline: none; box-sizing: border-box; font-family: inherit; transition: border-color .25s, box-shadow .25s; }
+    .cInp:focus, .telCampo select:focus, .telCampo input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(198,240,50,.14); }
+    .cInp::placeholder { color: #5f5f66; }
+    .cu-out { text-align: center; padding: 40px 24px; border: 1px solid #222; border-top: 3px solid var(--accent); border-radius: 6px; background: #0f0f0f; }
+    .cu-out__ico { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent); margin-bottom: 16px; }
+    .cu-out__ico svg { width: 28px; height: 28px; }
+    .cu-out h3 { font-family: var(--display); font-size: 26px; text-transform: uppercase; letter-spacing: -.02em; margin: 0 0 8px; }
+    .cu-out p { color: var(--ink-soft); font-size: 15px; line-height: 1.55; margin: 0 auto 22px; max-width: 34ch; }
+    .cu-perfil { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px solid #222; border-radius: 6px; background: #0f0f0f; }
+    .cu-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--display); font-weight: 700; font-size: 24px; }
+    .cu-perfil__txt { min-width: 0; flex: 1; }
+    .cu-perfil__txt small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .cu-perfil__txt b { display: block; font-size: 16px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cu-salir { flex: none; padding: 10px 14px; border-radius: 4px; border: 1px solid #333; background: none; color: var(--ink-soft); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: border-color .25s, color .25s; }
+    .cu-salir:hover { border-color: var(--accent); color: var(--accent); }
+    .cu-panel { margin-top: 12px; }
+    .cu-panel .btn-cta { width: 100%; justify-content: center; }
+    .cu-sec { margin-top: 40px; }
+    .cu-sec__h { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .cu-sec__h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(198,240,50,.45), transparent); }
+    .cu-num { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--accent); }
+    .cu-sec__h h3 { font-family: var(--display); font-size: 26px; line-height: 1; text-transform: uppercase; letter-spacing: -.02em; margin: 0; }
+    .cu-nota { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: -4px 0 16px; }
+    .cu-form { display: flex; flex-direction: column; gap: 14px; }
+    .cu-fila { display: flex; gap: 12px; }
+    .cu-fila .cu-campo { flex: 1; min-width: 0; }
+    .cu-fila .cu-campo--2 { flex: 2; }
+    .cu-campo { display: flex; flex-direction: column; gap: 7px; }
+    .cu-campo > span { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .cu-campo > span em { font-style: normal; color: #55555b; }
+    .cu-msg { min-height: 18px; font-size: 13.5px; }
+    .cu-guardar { width: 100%; justify-content: center; }
+    .cu-may, .mc-peligro .btn-ghost { margin-top: 2px; border-radius: 4px; border: 1px solid #333; background: #0f0f0f; color: #fff; padding: 13px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: border-color .25s, color .25s, background .25s; }
+    .cu-may:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .mc-peligro .btn-ghost { margin-top: 0; }
+    .mc-card { background: #0f0f0f; border: 1px solid #222; border-radius: 6px; padding: 18px; margin-bottom: 12px; transition: border-color .3s; }
+    .mc-card:hover { border-color: #333; }
+    .mc-card__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .mc-estado { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; border: 1px solid; border-radius: 2px; padding: 5px 10px; }
+    .mc-fecha { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-left: auto; }
+    .mc-prod { display: flex; gap: 13px; align-items: center; padding: 4px 0; }
+    .mc-prod b { font-size: 15px; display: block; line-height: 1.35; }
+    .mc-foto { width: 60px; height: 60px; border-radius: 4px; object-fit: contain; background: #fff; flex: 0 0 auto; }
+    .mc-foto--vacia { background: #141414; border: 1px dashed #2e2e38; }
+    .mc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .mc-tag { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #b8b8c0; background: #1a1a1a; border-radius: 2px; padding: 3px 8px; }
+    .mc-pasos { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+    .mc-paso { position: relative; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; font-size: 15px; color: #6e6e78; }
+    .mc-paso:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 36px; bottom: -8px; width: 2px; background: #222; }
+    .mc-paso.hecho:not(:last-child)::after { background: #3d4f17; }
+    .mc-paso__bola { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1; background: #141414; border: 1px solid #2c2c2c; font-size: 13px; font-weight: 800; }
+    .mc-paso__fecha { font-family: var(--mono); font-size: 12px; color: #6e6e78; text-align: right; }
+    .mc-paso.hecho { color: #c8c8d0; }
+    .mc-paso.hecho .mc-paso__bola { background: #1f2a0b; border-color: #3d4f17; color: var(--accent); }
+    .mc-paso.hecho .mc-paso__fecha { color: #a8a8b0; }
+    .mc-paso.ahora { color: #fff; font-weight: 700; }
+    .mc-paso.ahora .mc-paso__bola { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .mc-paso.ahora .mc-paso__fecha { color: var(--accent); }
+    .mc-nota { font-size: 14.5px; color: #c0c0c8; line-height: 1.6; margin: 14px 0 0; background: #141414; border-left: 3px solid var(--accent); border-radius: 2px; padding: 11px 13px; }
+    .mc-folio { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; background: #141414; border: 1px dashed #2e2e2e; border-radius: 4px; padding: 10px 13px; }
+    .mc-folio__k { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+    .mc-folio__v { font-family: var(--mono); font-size: 18px; letter-spacing: .08em; color: #fff; }
+    .mc-folio__cp { margin-left: auto; background: none; border: 1px solid #333; color: var(--accent); border-radius: 4px; padding: 7px 13px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: border-color .25s; }
+    .mc-folio__cp:hover { border-color: var(--accent); }
+    .mc-card__pie { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed #262626; font-size: 13px; color: var(--muted); }
+    .mc-card__pie b { font-family: var(--display); font-size: 22px; color: var(--accent); }
+    .mc-vacio { background: #0f0f0f; border: 1px dashed #2a2a2a; border-radius: 6px; padding: 30px 20px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+    .mc-vacio b { display: block; color: #fff; font-family: var(--display); font-size: 20px; text-transform: uppercase; letter-spacing: -.01em; margin-bottom: 6px; }
+    .mc-vacio p { margin: 0 0 16px; line-height: 1.6; }
+    .mc-peligro { margin-top: 48px; border: 1px solid #2a1c1c; border-radius: 6px; background: #0f0b0b; padding: 0 18px; }
+    .mc-peligro > summary { list-style: none; cursor: pointer; padding: 16px 0; font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #c98a8a; display: flex; justify-content: space-between; align-items: center; }
+    .mc-peligro > summary::-webkit-details-marker { display: none; }
+    .mc-peligro > summary::after { content: "+"; font-size: 18px; color: #c98a8a; transition: transform .3s; }
+    .mc-peligro[open] > summary::after { transform: rotate(45deg); }
+    .mc-peligro[open] { padding-bottom: 18px; }
+    .mc-peligro p { color: #a8a8b0; font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
+    .mc-peligro__btn { border: 1px solid #6a2a2a; color: #ff9b9b; background: none; border-radius: 4px; padding: 12px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .mc-peligro__ok { background: #8a2020; color: #fff; border: none; border-radius: 4px; padding: 13px 18px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .mc-peligro__acc { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    #cuentaBorrarCaja { margin-top: 4px; }
+    @media (max-width: 520px) {
+      .mc-paso { grid-template-columns: 28px 1fr; row-gap: 2px; }
+      .mc-paso__fecha { grid-column: 2; text-align: left; }
+      .cu-perfil { flex-wrap: wrap; row-gap: 12px; }
+      .cu-perfil__txt { flex: 1 1 calc(100% - 66px); }
+      .cu-salir { margin-left: 66px; padding: 8px 12px; }
+      .cu-fila { flex-direction: column; }
+    }
   </style>
 
-  <script type="module" src="js/auth.js?v=21"></script>
-  <script type="module" src="js/cuenta.js?v=21"></script>
+  <script type="module" src="js/auth.js?v=41"></script>
+  <script type="module" src="js/cookies.js?v=41"></script>
+  <script type="module" src="js/track.js?v=41"></script>
+  <script type="module" src="js/cuenta.js?v=41"></script>
+  <script src="js/estilo.js?v=41" defer></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
+import { escH } from "./catalogo.js?v=41";
 /* Noticias / Anuncios con CARRUSEL de imágenes (flechitas ‹ ›).
    1) Posts de Instagram: arreglo ANUNCIOS (imgs = varias fotos locales + link al post).
    2) Preventas: se traen solas de Firebase (productos con preventa=true) con TODAS sus fotos. */
-import { firebaseConfig } from "./config.js?v=21";
+import { firebaseConfig } from "./config.js?v=41";
 
 const ANUNCIOS = [
   {
@@ -40,9 +41,9 @@ function cardHTML(a) {
         ${a.tipo ? `<span class="anuncio__tag">${a.tipo}</span>` : ""}
       </div>
       <div class="anuncio__body">
-        <h3 class="anuncio__title">${a.titulo}</h3>
-        <p class="anuncio__text">${a.texto || ""}</p>
-        <a class="anuncio__btn" href="${a.link}" ${attrs}>${cta}</a>
+        <h3 class="anuncio__title">${escH(a.titulo)}</h3>
+        <p class="anuncio__text">${escH(a.texto)}</p>
+        <a class="anuncio__btn" href="${escH(a.link)}" ${attrs}>${cta}</a>
       </div>
     </article>`;
 }

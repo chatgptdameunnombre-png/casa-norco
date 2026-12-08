@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="v-b">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Términos y privacidad — Casa Norco</title>
   <link rel="icon" href="fotos/logo/iso-negro.png">
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=41">
+  <link rel="stylesheet" href="css/estilo.css?v=41">
+  <link rel="stylesheet" href="css/vidrio.css?v=41">
   <style>
     .legal { max-width: 820px; margin: 0 auto; }
     .legal h2 { font-family: var(--display); font-size: 26px; color: var(--ink); margin: 38px 0 6px; }
@@ -81,8 +83,22 @@
         <p>Cualquier finalidad secundaria (por ejemplo, enviarte promociones o novedades) se realizará únicamente con tu consentimiento y podrás negarte en cualquier momento.</p>
         <h3>Derechos ARCO y revocación</h3>
         <p>Tienes derecho a <b>Acceder, Rectificar, Cancelar u Oponerte</b> (derechos ARCO) al tratamiento de tus datos, así como a revocar tu consentimiento. Para ejercerlos, escríbenos por WhatsApp al <b>33 4328 8620</b> indicando tu solicitud; te responderemos en un plazo razonable.</p>
-        <h3>Cookies y almacenamiento</h3>
-        <p>Este sitio usa el almacenamiento local de tu navegador únicamente para que funcionen el carrito y tu sesión. No utilizamos cookies de rastreo ni de publicidad. Puedes borrar este almacenamiento desde tu navegador, aunque algunas funciones (como el carrito) podrían dejar de operar correctamente.</p>
+        <h3>Borrar tu cuenta</h3>
+        <p>Desde «Mi cuenta» puedes borrar tu cuenta cuando quieras. Al hacerlo borramos tus datos guardados y tu acceso, y cancelamos los pedidos por transferencia que sigan pendientes de pago. Tus compras ya pagadas se conservan <b>sin tu nombre, teléfono ni dirección</b>, solo como comprobante para garantías y temas fiscales.</p>
+        <h3 id="datos">Cookies, almacenamiento y medición de uso</h3>
+        <p>Usamos el almacenamiento de tu navegador para que funcionen el carrito y tu sesión. No usamos cookies de publicidad. Para saber qué productos interesan y qué nos piden, la página también registra cómo se usa el sitio:</p>
+        <ul>
+          <li>Páginas y productos que se visitan, y cuánto tiempo.</li>
+          <li>Filtros que se usan y lo que se le pregunta al asistente.</li>
+          <li>Productos que se agregan al carrito y pedidos completados.</li>
+          <li>Tipo de dispositivo y desde dónde llegaste (por ejemplo Instagram o Google).</li>
+        </ul>
+        <p><b>Mientras solo navegas, la medición no sabe quién eres:</b> usa un identificador guardado en tu navegador. Sí guarda lo que le escribes al asistente, así que no pongas ahí datos personales. <b>Deja de ser anónima cuando empiezas un pedido o entras a tu cuenta:</b> en ese momento tu nombre, tu correo y tu número de pedido quedan ligados a esa visita, para poder atenderte si algo sale mal con tu compra.</p>
+        <p>Al entrar te avisamos con un mensaje en la parte de abajo. Si continúas a otra sección o tocas «Entendido», entendemos que estás de acuerdo. <b>Si no quieres que midamos tu visita</b>, apágalo aquí: dejamos de registrar y borramos lo guardado en tu navegador. La tienda sigue funcionando igual.</p>
+        <div id="medicionCaja" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 6px">
+          <button id="medicionBtn" type="button" style="background:none;border:1px solid rgba(255,255,255,.16);color:#c6f032;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Cargando…</button>
+          <span id="medicionEstado" style="font-size:13.5px;color:#9a9aa2"></span>
+        </div>
         <h3>Seguridad y terceros</h3>
         <p>Aplicamos medidas técnicas y administrativas razonables para proteger tu información. No compartimos tus datos con terceros salvo lo estrictamente necesario para completar tu pedido (por ejemplo, la paquetería) o cuando la ley lo requiera.</p>
         <h3>Cambios al aviso</h3>
@@ -148,6 +164,21 @@
       <span class="ftr__pay">Pagos seguros · Mercado Pago · Transferencia</span>
     </div>
   </footer>
-  <script type="module" src="js/auth.js?v=21"></script>
+  <script type="module" src="js/auth.js?v=41"></script>
+  <script type="module" src="js/cookies.js?v=41"></script>
+  <script type="module" src="js/track.js?v=41"></script>
+  <script type="module">
+    import { permiteMedicion, apagarMedicion, prenderMedicion } from "./js/cookies.js?v=41";
+    const btn = document.getElementById("medicionBtn");
+    const txt = document.getElementById("medicionEstado");
+    function pintar() {
+      const on = permiteMedicion();
+      btn.textContent = on ? "Apagar la medición" : "Volver a activarla";
+      txt.textContent = on ? "Ahora mismo sí medimos tu visita." : "Listo: ya no estamos midiendo tu visita.";
+    }
+    btn.onclick = () => { permiteMedicion() ? apagarMedicion() : prenderMedicion(); pintar(); };
+    pintar();
+  </script>
+  <script src="js/estilo.js?v=41" defer></script>
 </body>
 </html>

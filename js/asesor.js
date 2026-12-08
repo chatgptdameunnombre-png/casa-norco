@@ -1,5 +1,7 @@
-import { ASESOR_WEBHOOK, NEGOCIO, firebaseConfig } from "./config.js?v=21";
-import { tieneTallas, stockTotal, precioDesde, preciosVarian } from "./tallas.js?v=21";
+import { ASESOR_WEBHOOK, NEGOCIO } from "./config.js?v=41";
+import { catalogoRapido, escH } from "./catalogo.js?v=41";
+import { track } from "./track.js?v=41";
+import { tieneTallas, stockTotal, precioDesde, preciosVarian } from "./tallas.js?v=41";
 
 const money = n => "$" + Number(n).toLocaleString("es-MX");
 const SID_KEY = "casanorco_asesor_sid";
@@ -9,33 +11,11 @@ let productos = [];
 let alCargarProductos = null;
 function setProductos(list) {
   if (!list || !list.length) return;
-  productos = list;
+  productos = (list || []).filter(p => !p.oculto);
   if (alCargarProductos) alCargarProductos();
 }
 
-import("./db.js?v=21").then(m => { m.db.onProducts(list => setProductos(list)); }).catch(() => {});
-
-function fsVal(v) {
-  const t = Object.keys(v)[0];
-  if (t === "integerValue" || t === "doubleValue") return Number(v[t]);
-  if (t === "booleanValue") return v[t];
-  if (t === "nullValue") return null;
-  if (t === "arrayValue") return (v.arrayValue.values || []).map(fsVal);
-  if (t === "mapValue") return fsFields(v.mapValue.fields || {});
-  return v[t];
-}
-function fsFields(f) { const o = {}; for (const k in f) o[k] = fsVal(f[k]); return o; }
-async function cargarProductosREST() {
-  try {
-    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/productos?key=${firebaseConfig.apiKey}&pageSize=300`;
-    const r = await fetch(url);
-    if (!r.ok) return;
-    const d = await r.json();
-    const list = (d.documents || []).map(doc => ({ id: doc.name.split("/").pop(), ...fsFields(doc.fields || {}) }));
-    if (!productos.length) setProductos(list);
-  } catch {}
-}
-cargarProductosREST();
+queueMicrotask(() => catalogoRapido(setProductos));
 
 function sessionId() {
   let s = localStorage.getItem(SID_KEY);
@@ -160,7 +140,7 @@ function montar() {
       const sized = tieneTallas(p);
       const precioTxt = preciosVarian(p) ? `desde ${money(precioDesde(p))}` : money(precioDesde(p));
       const foto = p.imagen
-        ? `<img src="${p.imagen}" alt="${p.nombre}" onerror="this.style.display='none'">`
+        ? `<img src="${escH(p.imagen)}" alt="${escH(p.nombre)}" loading="lazy" onerror="this.style.display='none'">`
         : `<div class="ac-ph">📷</div>`;
       const accion = sinStock
         ? `<button class="ac-add" type="button" disabled>Agotado</button>`
@@ -171,7 +151,7 @@ function montar() {
         <div class="ac-card">
           <div class="ac-media">${foto}${sinStock ? '<span class="ac-out">Agotado</span>' : ''}</div>
           <div class="ac-info">
-            <div class="ac-name">${p.nombre}</div>
+            <div class="ac-name">${escH(p.nombre)}</div>
             <div class="ac-price">${precioTxt} <span>MXN</span></div>
             <div class="ac-actions">
               <a class="ac-ver" href="producto.html?id=${encodeURIComponent(p.id)}">Ver</a>
@@ -217,6 +197,9 @@ function montar() {
       t.remove();
       const reply = d.reply || "Perdón, no te entendí bien. ¿Me lo dices de otra forma?";
       pintarBot(reply);
+      const nIds = Array.isArray(d.ids) ? d.ids.length : 0;
+      track("asesor", { pregunta: String(txt).slice(0, 80), resultados: nIds });
+      if (!nIds) track("busqueda_sin_resultado", { texto: String(txt).slice(0, 80) });
       mostrarTarjetas(reply, Array.isArray(d.ids) ? d.ids : []);
     } catch {
       t.remove();

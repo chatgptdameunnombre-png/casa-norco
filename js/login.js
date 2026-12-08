@@ -1,4 +1,4 @@
-import { db } from "./db.js?v=21";
+import { db } from "./db.js?v=41";
 
 const $ = s => document.querySelector(s);
 
