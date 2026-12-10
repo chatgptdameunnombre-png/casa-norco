@@ -1,4 +1,4 @@
-import { GOOGLE_CLIENT, GOOGLE_REGRESO } from "./config.js?v=41";
+import { GOOGLE_CLIENT, GOOGLE_REGRESO } from "./config.js?v=42";
 
 const ESTADO = "cn_google_estado";
 const VOLVER = "cn_google_volver";

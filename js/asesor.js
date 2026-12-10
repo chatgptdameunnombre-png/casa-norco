@@ -1,7 +1,7 @@
-import { ASESOR_WEBHOOK, NEGOCIO } from "./config.js?v=41";
-import { catalogoRapido, escH } from "./catalogo.js?v=41";
-import { track } from "./track.js?v=41";
-import { tieneTallas, stockTotal, precioDesde, preciosVarian } from "./tallas.js?v=41";
+import { ASESOR_WEBHOOK, NEGOCIO } from "./config.js?v=42";
+import { catalogoRapido, escH } from "./catalogo.js?v=42";
+import { track } from "./track.js?v=42";
+import { tieneTallas, stockTotal, precioDesde, preciosVarian } from "./tallas.js?v=42";
 
 const money = n => "$" + Number(n).toLocaleString("es-MX");
 const SID_KEY = "casanorco_asesor_sid";

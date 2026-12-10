@@ -1,7 +1,7 @@
-import { NEGOCIO } from "./config.js?v=41";
-import { escH as esc } from "./catalogo.js?v=41";
+import { NEGOCIO } from "./config.js?v=42";
+import { escH as esc } from "./catalogo.js?v=42";
 
-const dbListo = import("./db.js?v=41").then(m => m.db);
+const dbListo = import("./db.js?v=42").then(m => m.db);
 const $ = s => document.querySelector(s);
 
 const u = new URLSearchParams(location.search);

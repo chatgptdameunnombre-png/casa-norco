@@ -1,9 +1,11 @@
-import { CITAS_TALLER_HORARIOS, CITAS_TALLER_AGENDAR, CITAS_MALETA_AGENDAR } from "./config.js?v=41";
+import { CITAS_TALLER_HORARIOS, CITAS_TALLER_AGENDAR, CITAS_MALETA_AGENDAR } from "./config.js?v=42";
 
 const $ = s => document.querySelector(s);
 const HORARIOS = { 0: null, 1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19], 6: [9, 14] };
-const MAX = "2026-12-31"; // no agendar más allá de diciembre
+const DIAS_MAX = 60;
+const MALETA_DIAS_MAX = 30;
 const dosDig = n => String(n).padStart(2, "0");
+const MAX = (() => { const d = new Date(); d.setDate(d.getDate() + DIAS_MAX); return `${d.getFullYear()}-${dosDig(d.getMonth() + 1)}-${dosDig(d.getDate())}`; })();
 const DIASEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaBonita = f => new Date(f + "T00:00:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
@@ -11,7 +13,8 @@ const to12 = hhmm => { let [h, m] = hhmm.split(":").map(Number); const ap = h < 
 const hoyStr = () => { const d = new Date(); return `${d.getFullYear()}-${dosDig(d.getMonth() + 1)}-${dosDig(d.getDate())}`; };
 const abierto = f => !!HORARIOS[new Date(f + "T00:00:00").getDay()];
 const horaValida = hhmm => { const h = Number(hhmm.split(":")[0]); return h >= 9 && h <= 18; };
-const anioOk = f => f.slice(0, 4) === "2026"; // solo se agenda en 2026
+const fechaOk = f => /^\d{4}-\d{2}-\d{2}$/.test(f) && f <= MAX;
+const AVISO_MAX = `Solo agendamos con hasta ${DIAS_MAX} días de anticipación.`;
 
 async function postJSON(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -47,7 +50,7 @@ let tDia = null, tHora = null;
 if ($("#ctDias")) $("#ctDias").innerHTML = proximosDias(6).map(chipDia).join("");
 
 async function seleccionarDiaTaller(fecha, desdeChip) {
-  if (!anioOk(fecha) || fecha > MAX) { $("#ctMsg").style.color = "#ff6b6b"; $("#ctMsg").textContent = "Solo agendamos en 2026 (hasta diciembre)."; if ($("#ctOtroDia")) $("#ctOtroDia").value = ""; return; }
+  if (!fechaOk(fecha)) { $("#ctMsg").style.color = "#ff6b6b"; $("#ctMsg").textContent = AVISO_MAX; if ($("#ctOtroDia")) $("#ctOtroDia").value = ""; return; }
   tDia = fecha; tHora = null;
   document.querySelectorAll("#ctDias .dia-chip").forEach(x => x.classList.toggle("on", x === desdeChip));
   if (!desdeChip && $("#ctOtroDia").value !== fecha) $("#ctOtroDia").value = fecha;
@@ -115,7 +118,7 @@ function bindDias(cont, inp, set) {
   });
   $(inp)?.addEventListener("change", e => {
     if (!e.target.value) return;
-    if (!anioOk(e.target.value) || e.target.value > MAX) { alert("Solo apartamos en 2026 (hasta diciembre)."); e.target.value = ""; return; }
+    if (!fechaOk(e.target.value)) { alert(AVISO_MAX); e.target.value = ""; return; }
     $(cont).querySelectorAll(".dia-chip").forEach(x => x.classList.remove("on"));
     set(e.target.value);
   });
@@ -148,6 +151,7 @@ $("#cmGo")?.addEventListener("click", async () => {
   if (!calle || !colonia || !cp || !ciudad) { msg.textContent = "Completa tu dirección (calle, colonia, C.P. y ciudad)."; return; }
   const direccion = `${calle}, Col. ${colonia}, ${ciudad}, C.P. ${cp}`;
   if (new Date(`${mD}T${mDh}`) <= new Date(`${mR}T${mRh}`)) { msg.textContent = "El regreso debe ser después de recoger."; return; }
+  if ((new Date(`${mD}T00:00`) - new Date(`${mR}T00:00`)) / 864e5 > MALETA_DIAS_MAX) { msg.textContent = `La maleta se presta por máximo ${MALETA_DIAS_MAX} días.`; return; }
   const btn = $("#cmGo"); btn.disabled = true; btn.textContent = "Apartando…";
   try {
     const r = await postJSON(CITAS_MALETA_AGENDAR, { fechaR: mR, horaR: mRh, fechaD: mD, horaD: mDh, nombre, telefono: tel, direccion });

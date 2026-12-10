@@ -17,6 +17,8 @@ export const WHATSAPP_NUMERO = "523343288620";
 
 export const ENVIO_DOMICILIO = 380;
 
+export const PAGO_TARJETA = false;
+
 export const COBRO_WEBHOOK = "https://n8n.srv1473142.hstgr.cloud/webhook/casanorco-crear-pago";
 
 export const ASESOR_WEBHOOK = "https://n8n.srv1473142.hstgr.cloud/webhook/casanorco-asesor";

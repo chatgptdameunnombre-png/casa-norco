@@ -1,6 +1,6 @@
-import { db } from "./db.js?v=41";
-import { DUENOS, EDAD_MINIMA } from "./config.js?v=41";
-import { LOGO_GOOGLE, irAGoogle, dentroDeApp } from "./google.js?v=41";
+import { db } from "./db.js?v=42";
+import { DUENOS, EDAD_MINIMA } from "./config.js?v=42";
+import { LOGO_GOOGLE, irAGoogle, dentroDeApp } from "./google.js?v=42";
 
 const OWNER_EMAILS = DUENOS;
 const esDueno = u => !!u && OWNER_EMAILS.includes((u.email || "").toLowerCase());
@@ -282,6 +282,7 @@ function openModal(mode, alEntrar, aviso) {
         cred = await db.registrar(email, clave);
         const uid = cred?.user?.uid;
         if (uid) { try { await db.guardarPerfil(uid, { email, nacimiento, creado: new Date().toISOString() }); } catch (_) {} }
+        try { await db.mandarVerificacion?.(); } catch (_) {}
       }
       aplicarUsuario(db.usuarioAhora?.() || (cred?.user ? { email: cred.user.email, uid: cred.user.uid } : { email, uid: "" }));
       cerrar();
@@ -303,7 +304,7 @@ function aplicarUsuario(u) {
   currentUser = u || null;
   updateButton();
   const clave = u?.uid || "";
-  if (clave !== ultimoTrack) { ultimoTrack = clave; import("./track.js?v=41").then(t => t.setCliente(u?.uid || "", u?.email || "")).catch(() => {}); }
+  if (clave !== ultimoTrack) { ultimoTrack = clave; import("./track.js?v=42").then(t => t.setCliente(u?.uid || "", u?.email || "")).catch(() => {}); }
 }
 
 db.onAuth(u => aplicarUsuario(u));

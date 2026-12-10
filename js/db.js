@@ -1,5 +1,5 @@
-import { firebaseConfig, usaFirebase } from "./config.js?v=41";
-import { PRODUCTOS_SEED } from "./seed.js?v=41";
+import { firebaseConfig, usaFirebase } from "./config.js?v=42";
+import { PRODUCTOS_SEED } from "./seed.js?v=42";
 
 const LS_KEY = "bici_productos";
 const LS_AUTH = "bici_auth";
@@ -36,7 +36,7 @@ async function crearImplFirebase() {
   } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
   const {
     getAuth, initializeAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
-    createUserWithEmailAndPassword, sendPasswordResetEmail,
+    createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
     GoogleAuthProvider, signInWithCredential, getAdditionalUserInfo,
     indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence
   } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
@@ -108,6 +108,7 @@ async function crearImplFirebase() {
     async token() { return auth.currentUser ? auth.currentUser.getIdToken() : null; },
     async borrarMiAcceso() { if (auth.currentUser) await auth.currentUser.delete(); },
     resetPass(email) { return sendPasswordResetEmail(auth, email); },
+    async mandarVerificacion() { const u = auth.currentUser; if (u && !u.emailVerified && u.email) await sendEmailVerification(u); },
     logout() { return signOut(auth); },
     onAuth(cb) { return onAuthStateChanged(auth, u => cb(quien(u))); },
     async guardarPerfil(uid, data) { await setDoc(refCliente(uid), data, { merge: true }); },

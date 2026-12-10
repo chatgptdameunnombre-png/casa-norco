@@ -1,9 +1,9 @@
-import { db } from "./db.js?v=41";
-import { DUENOS, EDAD_MINIMA, BORRAR_CUENTA_WEBHOOK, WHATSAPP_NUMERO } from "./config.js?v=41";
-import { catalogoRapido, escH } from "./catalogo.js?v=41";
-import { vieneDeGoogle, leerRegreso, volverSeguro } from "./google.js?v=41";
-import { campoTelefono, conectarTelefono, leerTelefono, ponerTelefono } from "./telefono.js?v=41";
-import { edadDe } from "./auth.js?v=41";
+import { db } from "./db.js?v=42";
+import { DUENOS, EDAD_MINIMA, BORRAR_CUENTA_WEBHOOK, WHATSAPP_NUMERO } from "./config.js?v=42";
+import { catalogoRapido, escH } from "./catalogo.js?v=42";
+import { vieneDeGoogle, leerRegreso, volverSeguro } from "./google.js?v=42";
+import { campoTelefono, conectarTelefono, leerTelefono, ponerTelefono } from "./telefono.js?v=42";
+import { edadDe } from "./auth.js?v=42";
 
 const OWNER_EMAILS = DUENOS;
 const esDueno = u => !!u && OWNER_EMAILS.includes((u.email || "").toLowerCase());

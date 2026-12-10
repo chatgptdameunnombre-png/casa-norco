@@ -1,10 +1,10 @@
-import { AVISO_WEBHOOK, CANCELAR_WEBHOOK, COBRO_WEBHOOK, PEDIDO_WEBHOOK, ENVIO_DOMICILIO, WHATSAPP_NUMERO, NEGOCIO } from "./config.js?v=41";
-import { campoTelefono, conectarTelefono, leerTelefono } from "./telefono.js?v=41";
-import { escH } from "./catalogo.js?v=41";
-import { track } from "./track.js?v=41";
+import { AVISO_WEBHOOK, CANCELAR_WEBHOOK, COBRO_WEBHOOK, PEDIDO_WEBHOOK, ENVIO_DOMICILIO, WHATSAPP_NUMERO, NEGOCIO, PAGO_TARJETA } from "./config.js?v=42";
+import { campoTelefono, conectarTelefono, leerTelefono } from "./telefono.js?v=42";
+import { escH } from "./catalogo.js?v=42";
+import { track } from "./track.js?v=42";
 
-const dbListo = import("./db.js?v=41").then(m => m.db);
-const abrirLogin = (...a) => import("./auth.js?v=41").then(m => m.abrirLogin(...a));
+const dbListo = import("./db.js?v=42").then(m => m.db);
+const abrirLogin = (...a) => import("./auth.js?v=42").then(m => m.abrirLogin(...a));
 let db = null;
 
 const money = n => "$" + Number(n).toLocaleString("es-MX");
@@ -94,13 +94,16 @@ async function mostrarClabe({ productos, entrega, total, cliente, telefono, dire
       "sin existencias": "Ya no hay existencias de algo que pediste. No se apartó nada.",
       "demasiados pedidos sin pagar": "Ya tienes 3 pedidos por transferencia sin pagar. Paga o espera a que venzan para hacer otro.",
       "sin productos": "Tu carrito está vacío.",
-      "demasiadas piezas": "Por transferencia puedes apartar hasta 5 piezas por pedido. Quita algunas o paga con tarjeta. No se apartó nada.",
+      "demasiadas piezas": `Por transferencia puedes apartar hasta 5 piezas por pedido. Quita algunas${PAGO_TARJETA ? " o paga con tarjeta" : " o haz otro pedido"}. No se apartó nada.`,
+      "correo sin verificar": "Para apartar necesitas confirmar tu correo. Te mandamos un enlace (revisa también spam): ábrelo y vuelve a intentarlo. No se apartó nada.",
+      "telefono con pedidos": "Ese WhatsApp ya tiene 3 pedidos por transferencia sin pagar. Paga o espera a que venzan para hacer otro.",
       "datos": "Revisa tu nombre y tu WhatsApp e inténtalo otra vez. No se apartó nada."
     };
+    if (r && r.skip === "correo sin verificar") dbListo.then(d => d.mandarVerificacion?.()).catch(() => { });
     const err = aviso(MOTIVOS[(r && r.skip) || ""] || `No pudimos registrar tu pedido. No se apartó nada. Escríbenos por WhatsApp al ${NEGOCIO.telefono} y te ayudamos.`);
     err.style.cursor = "pointer";
     err.onclick = () => err.remove();
-    setTimeout(() => err.remove(), 6000);
+    setTimeout(() => err.remove(), r && r.skip === "correo sin verificar" ? 12000 : 6000);
     return;
   }
   const ref = String(r.folio || r.id || intento).replace(/^TR-/, "");

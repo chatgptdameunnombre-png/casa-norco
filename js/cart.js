@@ -1,9 +1,9 @@
-import { escH } from "./catalogo.js?v=41";
-import { track, marcarProducto } from "./track.js?v=41";
-import { ENVIO_DOMICILIO } from "./config.js?v=41";
-import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=41";
-import { tieneTallas, stockDeTalla, stockTotal, precioTalla } from "./tallas.js?v=41";
-import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=41";
+import { escH } from "./catalogo.js?v=42";
+import { track, marcarProducto } from "./track.js?v=42";
+import { ENVIO_DOMICILIO, PAGO_TARJETA } from "./config.js?v=42";
+import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=42";
+import { tieneTallas, stockDeTalla, stockTotal, precioTalla } from "./tallas.js?v=42";
+import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=42";
 
 const CART_KEY = "bici_cart";
 const $ = s => document.querySelector(s);
@@ -12,7 +12,7 @@ const money = n => "$" + Number(n).toLocaleString("es-MX");
 let cart = cargar();
 let productos = [];
 let entrega = null;
-let metodoPago = "tarjeta";
+let metodoPago = PAGO_TARJETA ? "tarjeta" : "transferencia";
 
 const keyOf = (id, talla) => (talla ? `${id}__${talla}` : id);
 
@@ -122,7 +122,7 @@ function checkout() {
   if (!items.length) return;
   if (!entrega) { toast("Elige cómo lo recibes: <b>recoger</b> o <b>a domicilio</b>"); return; }
   const productos = items.map(i => ({ id: i.id, qty: i.qty, title: i.nombre, talla: i.talla || "" }));
-  if (metodoPago === "transferencia") {
+  if (metodoPago === "transferencia" || !PAGO_TARJETA) {
     const subtotal = items.reduce((a, i) => a + i.qty * i.precio, 0);
     const total = subtotal + (entrega === "domicilio" ? ENVIO_DOMICILIO : 0);
     iniciarTransferencia({ productos, entrega, total, onError: () => toast("No se pudo, intenta de nuevo") });
@@ -187,7 +187,7 @@ export function initCart() {
     const w2 = document.createElement("div");
     w2.id = "pagoCart";
     w2.style.cssText = "display:flex;gap:8px;margin-bottom:12px";
-    w2.innerHTML = `<button type="button" class="pago-cart" data-pm="tarjeta" style="flex:1;padding:10px;border-radius:10px;border:1px solid #2a2a30;background:#17171b;color:#f4f4f5;font-size:12.5px;cursor:pointer">💳 Tarjeta</button><button type="button" class="pago-cart" data-pm="transferencia" style="flex:1;padding:10px;border-radius:10px;border:1px solid #2a2a30;background:#17171b;color:#f4f4f5;font-size:12.5px;cursor:pointer">🏦 Transferencia</button>`;
+    w2.innerHTML = `${PAGO_TARJETA ? `<button type="button" class="pago-cart" data-pm="tarjeta" style="flex:1;padding:10px;border-radius:10px;border:1px solid #2a2a30;background:#17171b;color:#f4f4f5;font-size:12.5px;cursor:pointer">💳 Tarjeta</button>` : ""}<button type="button" class="pago-cart" data-pm="transferencia" style="flex:1;padding:10px;border-radius:10px;border:1px solid #2a2a30;background:#17171b;color:#f4f4f5;font-size:12.5px;cursor:pointer">🏦 Transferencia</button>`;
     $("#entregaCart")?.after(w2);
   }
   renderCart();

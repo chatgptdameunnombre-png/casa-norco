@@ -11,7 +11,7 @@ let mayorista = false;
 let resuelto = false;
 const subs = new Set();
 
-import("./db.js?v=41").then(({ db }) => db.onAuth(async u => {
+import("./db.js?v=42").then(({ db }) => db.onAuth(async u => {
   mayorista = false;
   if (u) {
     const m = await db.getMiMayoreo(u.uid).catch(() => null);

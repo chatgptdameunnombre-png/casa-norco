@@ -12,9 +12,9 @@
   <link rel="icon" href="fotos/logo/iso-negro.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=41">
-  <link rel="stylesheet" href="css/estilo.css?v=41">
-  <link rel="stylesheet" href="css/vidrio.css?v=41">
+  <link rel="stylesheet" href="css/styles.css?v=42">
+  <link rel="stylesheet" href="css/estilo.css?v=42">
+  <link rel="stylesheet" href="css/vidrio.css?v=42">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -205,9 +205,9 @@
         </div>
         <div id="ctBloqueDatos" hidden>
           <div class="citas-paso">3 · Tus datos</div>
-          <input id="ctNombre" class="citas-inp" placeholder="Tu nombre">
-          <input id="ctTel" class="citas-inp" placeholder="Tu teléfono" inputmode="tel">
-          <input id="ctServicio" class="citas-inp" placeholder="¿Qué necesitas? (opcional)">
+          <input id="ctNombre" class="citas-inp" placeholder="Tu nombre" maxlength="80">
+          <input id="ctTel" class="citas-inp" placeholder="Tu teléfono" inputmode="tel" maxlength="20">
+          <input id="ctServicio" class="citas-inp" placeholder="¿Qué necesitas? (opcional)" maxlength="120">
           <button id="ctGo" class="citas-btn">Agendar cita</button>
         </div>
         <div class="citas-msg" id="ctMsg"></div>
@@ -246,15 +246,15 @@
           </div>
         </div>
         <div class="citas-paso">3 · Tus datos</div>
-        <input id="cmNombre" class="citas-inp" placeholder="Tu nombre">
-        <input id="cmTel" class="citas-inp" placeholder="Tu teléfono" inputmode="tel">
+        <input id="cmNombre" class="citas-inp" placeholder="Tu nombre" maxlength="80">
+        <input id="cmTel" class="citas-inp" placeholder="Tu teléfono" inputmode="tel" maxlength="20">
         <div class="citas-paso" style="color:#9a9aa2;font-weight:600;margin-top:6px">Tu dirección (respaldo de la maleta)</div>
-        <input id="cmCalle" class="citas-inp" placeholder="Calle y número">
+        <input id="cmCalle" class="citas-inp" placeholder="Calle y número" maxlength="120">
         <div style="display:flex;gap:10px">
-          <input id="cmColonia" class="citas-inp" placeholder="Colonia" style="flex:2;min-width:0">
-          <input id="cmCP" class="citas-inp" placeholder="C.P." inputmode="numeric" style="flex:1;min-width:0">
+          <input id="cmColonia" class="citas-inp" placeholder="Colonia" maxlength="80" style="flex:2;min-width:0">
+          <input id="cmCP" class="citas-inp" placeholder="C.P." inputmode="numeric" maxlength="5" style="flex:1;min-width:0">
         </div>
-        <input id="cmCiudad" class="citas-inp" placeholder="Ciudad">
+        <input id="cmCiudad" class="citas-inp" placeholder="Ciudad" maxlength="60">
         <button id="cmGo" class="citas-btn">Apartar maleta</button>
         <div class="citas-msg" id="cmMsg"></div>
       </div>
@@ -382,7 +382,7 @@
     </div>
     <div class="wrap ftr__bottom">
       <span>© 2026 Casa Norco · Cueva Bicycles Speedhouse · Zapopan, Jal.</span>
-      <span class="ftr__pay">Pagos seguros · Mercado Pago · Transferencia</span>
+      <span class="ftr__pay">Pago por transferencia bancaria</span>
     </div>
   </footer>
 
@@ -404,8 +404,8 @@
 
   <div class="toast-wrap" id="toasts"></div>
 
-  <script type="module" src="js/store.js?v=41"></script>
-  <script type="module" src="js/asesor.js?v=41"></script>
+  <script type="module" src="js/store.js?v=42"></script>
+  <script type="module" src="js/asesor.js?v=42"></script>
   <script>
   (function () {
     // Video: forzar mudo + loop + autoplay
@@ -441,11 +441,11 @@
     }, 1400);
   })();
   </script>
-  <script type="module" src="js/home-secciones.js?v=41"></script>
-  <script type="module" src="js/citas-home.js?v=41"></script>
-  <script type="module" src="js/auth.js?v=41"></script>
-  <script type="module" src="js/cookies.js?v=41"></script>
-  <script type="module" src="js/track.js?v=41"></script>
-  <script src="js/estilo.js?v=41" defer></script>
+  <script type="module" src="js/home-secciones.js?v=42"></script>
+  <script type="module" src="js/citas-home.js?v=42"></script>
+  <script type="module" src="js/auth.js?v=42"></script>
+  <script type="module" src="js/cookies.js?v=42"></script>
+  <script type="module" src="js/track.js?v=42"></script>
+  <script src="js/estilo.js?v=42" defer></script>
 </body>
 </html>

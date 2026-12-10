@@ -1,12 +1,12 @@
-import { db, cambioDeStock } from "./db.js?v=41";
-import { DUENOS } from "./config.js?v=41";
-import { escH } from "./catalogo.js?v=41";
+import { db, cambioDeStock } from "./db.js?v=42";
+import { DUENOS } from "./config.js?v=42";
+import { escH } from "./catalogo.js?v=42";
 
 let estadCargadas = false;
 function abrirEstad() {
   if (estadCargadas) return;
   estadCargadas = true;
-  import("./estadisticas.js?v=41").then(m => m.pintarEstadisticas(db)).catch(() => { estadCargadas = false; });
+  import("./estadisticas.js?v=42").then(m => m.pintarEstadisticas(db)).catch(() => { estadCargadas = false; });
 }
 
 const $ = s => document.querySelector(s);

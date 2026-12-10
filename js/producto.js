@@ -1,10 +1,10 @@
-import { catalogoRapido, fotosRapido, escH } from "./catalogo.js?v=41";
-import { track, trackProducto } from "./track.js?v=41";
-import { setProductos, initCart, enCarrito, addCart } from "./cart.js?v=41";
-import { ENVIO_DOMICILIO } from "./config.js?v=41";
-import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=41";
-import { tieneTallas, tallasDe, stockDeTalla, stockTotal, precioTalla, precioDesde, preciosVarian, etiquetaStock } from "./tallas.js?v=41";
-import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=41";
+import { catalogoRapido, fotosRapido, escH } from "./catalogo.js?v=42";
+import { track, trackProducto } from "./track.js?v=42";
+import { setProductos, initCart, enCarrito, addCart } from "./cart.js?v=42";
+import { ENVIO_DOMICILIO, PAGO_TARJETA } from "./config.js?v=42";
+import { iniciarPago, iniciarTransferencia } from "./checkout.js?v=42";
+import { tieneTallas, tallasDe, stockDeTalla, stockTotal, precioTalla, precioDesde, preciosVarian, etiquetaStock } from "./tallas.js?v=42";
+import { onMayoreo, precioHTML, precioMay } from "./mayoreo.js?v=42";
 
 const $ = s => document.querySelector(s);
 const money = n => "$" + Number(n).toLocaleString("es-MX");
@@ -15,7 +15,7 @@ let fotosCache = null;
 let entregaProd = null;
 let vistoId = null;
 let tallaSel = null;
-let metodoPagoProd = "tarjeta";
+let metodoPagoProd = PAGO_TARJETA ? "tarjeta" : "transferencia";
 
 const fotosExtra = id ? fotosRapido(id) : Promise.resolve([]);
 function recibir(list) {
@@ -182,7 +182,7 @@ function abrirPago() {
       <a class="mapa-tienda" id="pagoMapa" href="https://maps.app.goo.gl/UQ9PwpCc3v8Hzky57" target="_blank" rel="noopener" hidden>Cómo llegar a la tienda →</a>
       <div class="pago-modal__paso">2 · ¿Cómo quieres pagar?</div>
       <div class="pago-modal__ops">
-        <button type="button" class="pago-op" data-pago="tarjeta">Tarjeta<small>Mercado Pago</small></button>
+        ${PAGO_TARJETA ? `<button type="button" class="pago-op" data-pago="tarjeta">Tarjeta<small>Mercado Pago</small></button>` : ""}
         <button type="button" class="pago-op" data-pago="transferencia">Transferencia<small>Bancaria</small></button>
       </div>
       <div class="pago-modal__total">Total <b id="pagoTotal"></b></div>
@@ -238,7 +238,7 @@ function comprarDirecto() {
   cerrarPago();
   const precio = precioSel(p);
   const prodInfo = [{ id: p.id, qty: 1, title: p.nombre, talla: sized ? tallaSel : "" }];
-  if (metodoPagoProd === "transferencia") {
+  if (metodoPagoProd === "transferencia" || !PAGO_TARJETA) {
     const total = precio + (entregaProd === "domicilio" ? ENVIO_DOMICILIO : 0);
     iniciarTransferencia({ productos: prodInfo, entrega: entregaProd, total, onError: () => err("No se pudo, intenta de nuevo") });
     return;

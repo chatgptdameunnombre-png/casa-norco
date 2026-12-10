@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Términos y privacidad — Casa Norco</title>
   <link rel="icon" href="fotos/logo/iso-negro.png">
-  <link rel="stylesheet" href="css/styles.css?v=41">
-  <link rel="stylesheet" href="css/estilo.css?v=41">
-  <link rel="stylesheet" href="css/vidrio.css?v=41">
+  <link rel="stylesheet" href="css/styles.css?v=42">
+  <link rel="stylesheet" href="css/estilo.css?v=42">
+  <link rel="stylesheet" href="css/vidrio.css?v=42">
   <style>
     .legal { max-width: 820px; margin: 0 auto; }
     .legal h2 { font-family: var(--display); font-size: 26px; color: var(--ink); margin: 38px 0 6px; }
@@ -73,7 +73,7 @@
         <h2>2. Aviso de privacidad</h2>
         <p>En cumplimiento de la <b>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</b>, Casa Norco (Cueva Bicycles Speedhouse), con domicilio en Av. Adolfo López Mateos Sur 3188, Agua Blanca Habitacional, 45235 Zapopan, Jalisco, es responsable del tratamiento de tus datos personales.</p>
         <h3>Datos que recabamos</h3>
-        <p>Nombre, teléfono y dirección de entrega que proporcionas al realizar una compra, agendar una cita o al escribirnos. <b>Nunca te pediremos los datos de tu tarjeta:</b> esos los capturas directamente en la página de pago (GetNet) al momento de pagar, no en este sitio. Tu dirección la usamos únicamente para hacerte llegar tu pedido y la compartimos solo con la paquetería.</p>
+        <p>Nombre, teléfono y dirección de entrega que proporcionas al realizar una compra, agendar una cita o al escribirnos. <b>Nunca te pediremos los datos de tu tarjeta:</b> esos los capturas directamente en la página de pago de Mercado Pago al momento de pagar, no en este sitio. Tu dirección la usamos únicamente para hacerte llegar tu pedido y la compartimos solo con la paquetería.</p>
         <h3>Finalidades</h3>
         <ul>
           <li>Procesar, enviar y dar seguimiento a tus pedidos y citas.</li>
@@ -101,6 +101,7 @@
         </div>
         <h3>Seguridad y terceros</h3>
         <p>Aplicamos medidas técnicas y administrativas razonables para proteger tu información. No compartimos tus datos con terceros salvo lo estrictamente necesario para completar tu pedido (por ejemplo, la paquetería) o cuando la ley lo requiera.</p>
+        <p>Para operar la tienda usamos proveedores que tratan datos por cuenta nuestra: <b>Google</b> (Firebase) para tu cuenta, tus pedidos y la medición de uso; <b>Google Sheets y Google Calendar</b> para registrar pedidos y citas; <b>OpenAI</b> para que el asistente conteste lo que le escribes; <b>Mercado Pago</b> para los pagos con tarjeta; <b>WhatsApp y Telegram</b> para avisarnos de tu pedido o tu cita; y un servidor de automatización propio que conecta todo lo anterior.</p>
         <h3>Cambios al aviso</h3>
         <p>Podemos actualizar este aviso de privacidad; la versión vigente siempre estará publicada en esta página.</p>
       </section>
@@ -120,7 +121,8 @@
 
       <section id="pagos">
         <h2>5. Pagos</h2>
-        <p>Aceptamos pago con <b>tarjeta</b> y <b>transferencia bancaria</b>. Tu pedido se confirma una vez validado el pago; en el caso de transferencia, al recibir tu comprobante. Nunca te pedimos los datos de tu tarjeta: los capturas directamente en la página de pago (GetNet), no en este sitio.</p>
+        <p>Por ahora aceptamos <b>transferencia bancaria</b>. El pago con tarjeta por Mercado Pago lo activaremos pronto; cuando esté disponible, los datos de tu tarjeta los capturas en la página de Mercado Pago, nunca en este sitio.</p>
+        <p>Al pedir por transferencia <b>apartamos tu pedido 2 horas</b> para que hagas el pago. Si nos avisas que ya transferiste, lo guardamos <b>hasta 48 horas</b> mientras validamos el pago. Si no se confirma en ese tiempo, el pedido se cancela y las piezas regresan a la tienda. Tu pedido queda confirmado cuando validamos el pago.</p>
       </section>
     </div>
   </main>
@@ -161,14 +163,14 @@
     </div>
     <div class="wrap ftr__bottom">
       <span>© 2026 Casa Norco · Cueva Bicycles Speedhouse · Zapopan, Jal.</span>
-      <span class="ftr__pay">Pagos seguros · Mercado Pago · Transferencia</span>
+      <span class="ftr__pay">Pago por transferencia bancaria</span>
     </div>
   </footer>
-  <script type="module" src="js/auth.js?v=41"></script>
-  <script type="module" src="js/cookies.js?v=41"></script>
-  <script type="module" src="js/track.js?v=41"></script>
+  <script type="module" src="js/auth.js?v=42"></script>
+  <script type="module" src="js/cookies.js?v=42"></script>
+  <script type="module" src="js/track.js?v=42"></script>
   <script type="module">
-    import { permiteMedicion, apagarMedicion, prenderMedicion } from "./js/cookies.js?v=41";
+    import { permiteMedicion, apagarMedicion, prenderMedicion } from "./js/cookies.js?v=42";
     const btn = document.getElementById("medicionBtn");
     const txt = document.getElementById("medicionEstado");
     function pintar() {
@@ -179,6 +181,6 @@
     btn.onclick = () => { permiteMedicion() ? apagarMedicion() : prenderMedicion(); pintar(); };
     pintar();
   </script>
-  <script src="js/estilo.js?v=41" defer></script>
+  <script src="js/estilo.js?v=42" defer></script>
 </body>
 </html>
